@@ -1,13 +1,119 @@
+"use client";
+
+import React, { useCallback, useState } from "react";
+import { useDropzone, type FileRejection } from "react-dropzone";
+import { FileText, Upload, X, AlertTriangle, Check } from "lucide-react";
 import { PixelRobotPress } from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
+import {
+  CompressionLevel,
+  MAX_FILE_SIZE_BYTES,
+  MAX_FILE_SIZE_MB,
+  formatBytes,
+  validatePdfFile,
+} from "@/lib/format";
 
-const LEVELS = [
+const LEVELS: ReadonlyArray<{
+  id: CompressionLevel;
+  label: string;
+  desc: string;
+}> = [
   { id: "low", label: "Low", desc: "Best quality" },
   { id: "recommended", label: "Recommended", desc: "Balanced" },
   { id: "high", label: "High", desc: "Smallest file" },
-] as const;
+];
+
+function PixelCrate({ isOpen }: { isOpen: boolean }) {
+  return (
+    <svg
+      width="72"
+      height="60"
+      viewBox="0 0 24 20"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className="mx-auto transition-transform duration-150"
+    >
+      {/* Crate lid — lifts & tilts when dragging over */}
+      <g
+        style={{
+          transform: isOpen ? "translate(-1px, -3px) rotate(-8deg)" : "none",
+          transformOrigin: "4px 6px",
+          transition: "transform 150ms steps(2)",
+        }}
+      >
+        <rect x="2" y="3" width="20" height="3" fill="#C0403B" />
+        <rect x="2" y="2" width="20" height="1" fill="#12302B" />
+        <rect x="2" y="6" width="20" height="1" fill="#12302B" />
+        <rect x="1" y="3" width="1" height="3" fill="#12302B" />
+        <rect x="22" y="3" width="1" height="3" fill="#12302B" />
+        <rect x="10" y="4" width="4" height="1" fill="#F6F3E7" />
+      </g>
+      {/* Crate body */}
+      <rect x="3" y="8" width="18" height="10" fill="#D9A760" />
+      <rect x="3" y="8" width="18" height="1" fill="#12302B" />
+      <rect x="3" y="18" width="18" height="1" fill="#12302B" />
+      <rect x="2" y="8" width="1" height="10" fill="#12302B" />
+      <rect x="21" y="8" width="1" height="10" fill="#12302B" />
+      {/* Crate planks */}
+      <rect x="5" y="11" width="14" height="1" fill="#B58242" />
+      <rect x="5" y="14" width="14" height="1" fill="#B58242" />
+      <rect x="9" y="9" width="6" height="8" fill="#E7BD7D" />
+      <rect x="11" y="11" width="2" height="4" fill="#12302B" />
+    </svg>
+  );
+}
 
 export function PdfPressPanel() {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [level, setLevel] = useState<CompressionLevel>("recommended");
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const onDrop = useCallback(
+    (acceptedFiles: File[], rejections: FileRejection[]) => {
+      setValidationError(null);
+
+      if (rejections.length > 0) {
+        const first = rejections[0];
+        if (rejections.length > 1 || first.errors.some((e) => e.code === "too-many-files")) {
+          setValidationError("Please upload one PDF file at a time.");
+          return;
+        }
+        const err = validatePdfFile(first.file);
+        setValidationError(
+          err || first.errors[0]?.message || "Unsupported file. Please choose a PDF up to 50 MB."
+        );
+        return;
+      }
+
+      if (acceptedFiles.length === 0) return;
+
+      const file = acceptedFiles[0];
+      const err = validatePdfFile(file);
+      if (err) {
+        setValidationError(err);
+        setSelectedFile(null);
+        return;
+      }
+
+      setSelectedFile(file);
+    },
+    []
+  );
+
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    onDrop,
+    accept: { "application/pdf": [".pdf"] },
+    maxFiles: 1,
+    maxSize: MAX_FILE_SIZE_BYTES,
+    multiple: false,
+    noClick: Boolean(selectedFile),
+  });
+
+  const handleRemove = () => {
+    setSelectedFile(null);
+    setValidationError(null);
+  };
+
   return (
     <section
       id="compress"
@@ -15,51 +121,151 @@ export function PdfPressPanel() {
       className="relative z-10 mx-auto -mt-4 w-full max-w-3xl px-4 pb-8 sm:px-6"
     >
       <div className="pixel-box-lg bg-cream p-5 sm:p-7">
-        {/* Crate dropzone placeholder (interactive in Phase 3) */}
-        <div className="border-[3px] border-dashed border-ink bg-sage/45 p-6 text-center sm:p-8">
-          <div className="mx-auto mb-3 flex justify-center">
-            <PixelRobotPress />
-          </div>
-          <p className="font-pixel text-2xl font-bold text-ink">
-            Drop your PDF into the press crate
-          </p>
-          <p className="mt-1 text-xs text-ink/80 sm:text-sm">
-            1 PDF file up to 50 MB · Interactive upload coming in Phase 3
-          </p>
-        </div>
+        {/* Upload Crate */}
+        {!selectedFile ? (
+          <div
+            {...getRootProps()}
+            className={`cursor-pointer border-[3px] border-dashed border-ink p-6 text-center transition-colors sm:p-8 ${
+              isDragActive
+                ? "bg-pine/20"
+                : validationError
+                  ? "bg-coral/15"
+                  : "bg-sage/45 hover:bg-sage/65"
+            }`}
+          >
+            <input {...getInputProps()} aria-label="Upload PDF file" />
+            <PixelCrate isOpen={isDragActive} />
 
-        {/* Compression level selector */}
+            <p className="mt-3 font-pixel text-2xl font-bold text-ink">
+              {isDragActive
+                ? "Drop it right into the crate!"
+                : "Drop your PDF into the press crate"}
+            </p>
+            <p className="mt-1 text-xs text-ink/80 sm:text-sm">
+              1 PDF file up to {MAX_FILE_SIZE_MB} MB · Drag &amp; drop or browse
+            </p>
+
+            <div className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  open();
+                }}
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                Choose PDF
+              </Button>
+            </div>
+          </div>
+        ) : (
+          /* File Selected State */
+          <div className="pixel-box bg-sage/40 p-4 sm:p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-[3px] border-ink bg-cream shadow-[3px_3px_0_0_#12302B]">
+                  <FileText className="h-5 w-5 text-coral-dark" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-sm text-ink">
+                    {selectedFile.name}
+                  </p>
+                  <p className="text-xs text-ink/75">
+                    {formatBytes(selectedFile.size)} · Ready for the press
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleRemove}
+                aria-label={`Remove ${selectedFile.name}`}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                Remove
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Invalid File Banner */}
+        {validationError && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2.5 border-[3px] border-ink bg-coral/20 px-4 py-3 text-xs font-bold text-ink sm:text-sm"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-4 w-4 shrink-0 text-coral-dark"
+              aria-hidden="true"
+            />
+            <span>{validationError}</span>
+          </div>
+        )}
+
+        {/* Compression Level Selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-ink">
+          <p
+            id="compression-level-label"
+            className="mb-2 text-xs font-bold uppercase tracking-wider text-ink"
+          >
             Compression Level
           </p>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div
+            role="radiogroup"
+            aria-labelledby="compression-level-label"
+            className="grid gap-3 sm:grid-cols-3"
+          >
             {LEVELS.map((lvl) => {
-              const isDefault = lvl.id === "recommended";
+              const selected = level === lvl.id;
               return (
-                <div
+                <button
                   key={lvl.id}
-                  className={`pixel-box px-3.5 py-3 text-left ${
-                    isDefault ? "bg-pine text-white" : "bg-cream text-ink"
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setLevel(lvl.id)}
+                  className={`pixel-btn px-3.5 py-3 text-left cursor-pointer ${
+                    selected
+                      ? "bg-pine text-white"
+                      : "bg-cream text-ink hover:bg-sage/60"
                   }`}
                 >
-                  <div className="font-pixel text-lg font-bold">{lvl.label}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-pixel text-lg font-bold">
+                      {lvl.label}
+                    </span>
+                    {selected && (
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </div>
                   <div
                     className={`text-xs ${
-                      isDefault ? "text-cream/90" : "text-ink/75"
+                      selected ? "text-cream/90" : "text-ink/75"
                     }`}
                   >
                     {lvl.desc}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
 
-        {/* Large Compress button (disabled until file chosen) */}
-        <div className="mt-6">
-          <Button size="lg" disabled className="w-full font-pixel text-xl">
+        {/* Robot mascot + Compress CTA */}
+        <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row">
+          <div className="hidden shrink-0 sm:block">
+            <PixelRobotPress />
+          </div>
+          <Button
+            type="button"
+            size="lg"
+            disabled={!selectedFile}
+            className="w-full font-pixel text-xl"
+          >
             Compress PDF
           </Button>
         </div>
