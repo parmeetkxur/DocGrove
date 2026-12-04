@@ -1,69 +1,60 @@
-import Image from "next/image";
+import { Navbar } from "@/components/navbar";
+import { PixelCloud, VoxelPine } from "@/components/pixel-art";
+import { PdfPressPanel } from "@/components/pdf-press-panel";
+import { TrustSection } from "@/components/trust-section";
+import { GroveToolsSection } from "@/components/grove-tools-section";
+import { Footer } from "@/components/footer";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div id="top" className="flex min-h-screen flex-col bg-sage text-ink">
+      <Navbar />
+
+      <main className="flex-1">
+        {/* Hero with layered pixel sky & grove scenery */}
+        <section className="relative overflow-hidden pt-10 pb-12 sm:pt-14 sm:pb-16">
+          {/* Decorative clouds (hidden on narrow mobile for clean readability) */}
+          <PixelCloud className="pointer-events-none absolute top-6 left-4 hidden opacity-90 sm:block animate-float-slow" />
+          <PixelCloud className="pointer-events-none absolute top-12 right-8 hidden opacity-85 md:block animate-float-slow" />
+
+          <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
+            <p className="inline-block border-[3px] border-ink bg-cream px-3 py-1 text-xs font-bold shadow-[3px_3px_0_0_#12302B]">
+              Smaller PDFs today. More document tools coming soon.
+            </p>
+            <h1 className="mt-5 font-pixel text-4xl font-bold leading-tight text-ink sm:text-5xl md:text-6xl">
+              Compress PDF Files Without the Hassle.
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink/85 sm:text-base">
+              Drop a PDF into our Ghostscript-powered paper press, pick your
+              compression level, and download a lighter file in seconds.
+            </p>
+          </div>
+
+          {/* Flanking voxel pines on grass platforms (simplified on mobile) */}
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-8 flex max-w-5xl items-end justify-between px-4 sm:px-6"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <div className="hidden items-end gap-2 sm:flex">
+              <VoxelPine size="lg" />
+              <VoxelPine size="sm" />
+            </div>
+            <div className="hidden items-end gap-2 sm:flex">
+              <VoxelPine size="sm" />
+              <VoxelPine size="lg" />
+            </div>
+          </div>
+
+          {/* Grass platform strip */}
+          <div className="pixel-grass-strip h-5 w-full" aria-hidden="true" />
+        </section>
+
+        <PdfPressPanel />
+        <TrustSection />
+        <GroveToolsSection />
       </main>
+
+      <Footer />
     </div>
   );
 }
