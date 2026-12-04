@@ -1,9 +1,16 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
+import {
+  CompressionLevel,
+  compressPdf,
+} from '../services/compression.service';
 import { AppError } from '../utils/app-error';
-import { safeUnlink } from '../utils/file-cleanup';
+import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
-const VALID_LEVELS = new Set(['low', 'recommended', 'high']);
+const VALID_LEVELS = new Set<CompressionLevel>(['low', 'recommended', 'high']);
 
 export async function compressController(
   req: Request,
@@ -11,20 +18,35 @@ export async function compressController(
   next: NextFunction
 ): Promise<void> {
   const inputPath = req.file?.path;
+  const outputPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}-out.pdf`);
+
+  const abortController = new AbortController();
+  const cleanup = async () => {
+    await Promise.all([safeUnlink(inputPath), safeUnlink(outputPath)]);
+  };
+
+  const onClientClose = () => {
+    if (!res.writableEnded) {
+      abortController.abort();
+      void cleanup();
+    }
+  };
+  req.on('close', onClientClose);
 
   try {
     if (!req.file || !inputPath) {
       throw new AppError(400, 'MISSING_FILE', 'Please attach a PDF file.');
     }
 
-    const level = typeof req.body?.level === 'string' ? req.body.level : '';
-    if (!VALID_LEVELS.has(level)) {
+    const rawLevel = typeof req.body?.level === 'string' ? req.body.level : '';
+    if (!VALID_LEVELS.has(rawLevel as CompressionLevel)) {
       throw new AppError(
         400,
         'INVALID_LEVEL',
         'Compression level must be low, recommended, or high.'
       );
     }
+    const level = rawLevel as CompressionLevel;
 
     if (req.file.size === 0) {
       throw new AppError(400, 'EMPTY_FILE', 'The uploaded PDF file is empty.');
@@ -39,16 +61,44 @@ export async function compressController(
       );
     }
 
-    // Phase 5 will connect the Ghostscript compression service here.
-    res.status(501).json({
-      error: {
-        code: 'ENGINE_NOT_CONNECTED',
-        message: 'PDF validated; Ghostscript compression service will be connected in Phase 5.',
-      },
+    const { compressedSize } = await compressPdf({
+      inputPath,
+      outputPath,
+      level,
+      signal: abortController.signal,
     });
+
+    if (abortController.signal.aborted) {
+      await cleanup();
+      return;
+    }
+
+    res.status(200);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="compressed.pdf"');
+    res.setHeader('X-Original-Size', String(req.file.size));
+    res.setHeader('X-Compressed-Size', String(compressedSize));
+
+    const stream = fs.createReadStream(outputPath);
+    stream.on('error', async () => {
+      await cleanup();
+      if (!res.headersSent) {
+        next(new AppError(500, 'STREAM_ERROR', 'Failed to stream compressed PDF.'));
+      } else {
+        res.destroy();
+      }
+    });
+    stream.on('close', () => {
+      void cleanup();
+    });
+
+    stream.pipe(res);
   } catch (err) {
-    next(err);
+    await cleanup();
+    if (!res.headersSent) {
+      next(err);
+    }
   } finally {
-    await safeUnlink(inputPath);
+    req.off('close', onClientClose);
   }
 }
