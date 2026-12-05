@@ -69,7 +69,12 @@ export function Footer() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedEmail = senderEmail.trim();
     const trimmed = message.trim();
+    if (!trimmedEmail) {
+      setError("Please enter your email address.");
+      return;
+    }
     if (!trimmed) {
       setError("Please enter a short message.");
       return;
@@ -79,20 +84,17 @@ export function Footer() {
     if (feedbackEndpoint) {
       setSending(true);
       try {
-        const payload: Record<string, string> = {
-          message: trimmed,
-          source: "DocGrove Footer",
-        };
-        if (senderEmail.trim()) {
-          payload.email = senderEmail.trim();
-        }
         const res = await fetch(feedbackEndpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            email: trimmedEmail,
+            message: trimmed,
+            source: "DocGrove Footer",
+          }),
         });
         if (!res.ok) {
           const errBody = (await res.json().catch(() => null)) as {
@@ -263,11 +265,12 @@ export function Footer() {
                     htmlFor="feedback-email"
                     className="mb-1 block text-xs font-bold text-ink"
                   >
-                    Your Email (optional)
+                    Your Email
                   </label>
                   <input
                     id="feedback-email"
                     type="email"
+                    required
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                     placeholder="you@example.com"
