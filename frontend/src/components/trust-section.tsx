@@ -31,7 +31,7 @@ export function TrustSection() {
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="mx-auto flex min-h-[calc(100dvh-76px)] w-full max-w-6xl scroll-mt-24 flex-col justify-center px-4 py-8 sm:px-6 [@media(max-height:650px)]:min-h-0"
+      className="mx-auto flex min-h-[calc(100dvh-67px)] w-full max-w-6xl scroll-mt-[67px] flex-col justify-start px-4 pt-8 pb-12 sm:px-6 [@media(max-height:650px)]:min-h-0"
     >
       <div className="mb-7 text-center">
         <span className="inline-block border-[3px] border-ink bg-cream px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0_0_#12302B]">
