@@ -2,7 +2,6 @@ import { Navbar } from "@/components/navbar";
 import {
   PixelBird,
   PixelCloud,
-  PixelWildflower,
   VoxelPine,
 } from "@/components/pixel-art";
 import { PdfPressPanel } from "@/components/pdf-press-panel";
@@ -57,14 +56,12 @@ export default function Home() {
             />
 
             <div className="relative z-10 mx-auto flex max-w-6xl items-end justify-center gap-4 px-4 sm:px-6 md:gap-6">
-              {/* Left pine pair + wildflowers (flanking left on md+ screens, hidden on narrow mobile) */}
+              {/* Left pine pair (flanking left on md+ screens, hidden on narrow mobile) */}
               <div
                 aria-hidden="true"
                 className="hidden shrink-0 items-end gap-2 pb-6 md:flex"
               >
-                <PixelWildflower variant="coral" className="-mr-1" />
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
-                <PixelWildflower variant="cream" />
                 <VoxelPine size="sm" className="pine-sway-target" />
               </div>
 
@@ -73,15 +70,13 @@ export default function Home() {
                 <PdfPressPanel />
               </div>
 
-              {/* Right pine pair + wildflowers (flanking right on md+ screens, hidden on narrow mobile) */}
+              {/* Right pine pair (flanking right on md+ screens, hidden on narrow mobile) */}
               <div
                 aria-hidden="true"
                 className="hidden shrink-0 items-end gap-2 pb-6 md:flex"
               >
                 <VoxelPine size="sm" className="pine-sway-target" />
-                <PixelWildflower variant="amber" />
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
-                <PixelWildflower variant="coral" className="-ml-1" />
               </div>
             </div>
           </div>

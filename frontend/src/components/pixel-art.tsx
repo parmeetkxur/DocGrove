@@ -75,45 +75,6 @@ export function PixelBird({ className = "" }: { className?: string }) {
   );
 }
 
-export function PixelWildflower({
-  variant = "coral",
-  className = "",
-}: {
-  variant?: "coral" | "cream" | "amber";
-  className?: string;
-}) {
-  const petalColor =
-    variant === "coral"
-      ? "#C0403B"
-      : variant === "amber"
-        ? "#E9A83B"
-        : "#F6F3E7";
-  const centerColor = variant === "cream" ? "#E9A83B" : "#F6F3E7";
-
-  return (
-    <svg
-      width="18"
-      height="22"
-      viewBox="0 0 9 11"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className={className}
-    >
-      {/* Petals */}
-      <rect x="3" y="0" width="3" height="2" fill={petalColor} />
-      <rect x="1" y="2" width="2" height="3" fill={petalColor} />
-      <rect x="6" y="2" width="2" height="3" fill={petalColor} />
-      <rect x="3" y="5" width="3" height="1" fill={petalColor} />
-      {/* Center */}
-      <rect x="3" y="2" width="3" height="3" fill={centerColor} />
-      {/* Stem & leaves */}
-      <rect x="4" y="6" width="1" height="5" fill="#12302B" />
-      <rect x="2" y="8" width="2" height="1" fill="#5F8F76" />
-      <rect x="5" y="9" width="2" height="1" fill="#5F8F76" />
-    </svg>
-  );
-}
-
 export function VoxelPine({
   className = "",
   size = "lg",
