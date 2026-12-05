@@ -274,7 +274,7 @@ export function Footer() {
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full border-[3px] border-ink bg-cream px-3 py-2 text-xs text-ink placeholder:text-ink/45 focus:outline-none"
+                    className="w-full border-[3px] border-ink bg-cream px-3 py-2 text-base text-ink placeholder:text-ink/45 focus:outline-none sm:text-xs"
                   />
                 </div>
 
@@ -292,7 +292,7 @@ export function Footer() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share a bug, suggestion, or feature idea..."
-                    className="w-full resize-none border-[3px] border-ink bg-cream px-3 py-2 text-xs text-ink placeholder:text-ink/45 focus:outline-none"
+                    className="w-full resize-none border-[3px] border-ink bg-cream px-3 py-2 text-base text-ink placeholder:text-ink/45 focus:outline-none sm:text-xs"
                   />
                 </div>
 

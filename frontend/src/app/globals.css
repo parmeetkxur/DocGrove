@@ -64,6 +64,8 @@
     font-family: var(--font-space-mono), ui-monospace, monospace;
     background-color: #CDE0D8;
     color: #12302B;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   * {
@@ -72,6 +74,11 @@
 
   body {
     @apply bg-sage text-ink antialiased selection:bg-coral selection:text-white;
+    overflow-x: clip;
+  }
+
+  button, a {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, h4, .font-pixel {

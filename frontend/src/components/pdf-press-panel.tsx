@@ -76,10 +76,11 @@ function triggerBlobDownload(blob: Blob, filename: string) {
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
+  link.rel = "noopener";
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 type CrateMode = "idle" | "open" | "intake" | "juggle" | "eject";
@@ -288,10 +289,10 @@ export function PdfPressPanel() {
       data-drag-active={isDragActive ? "true" : "false"}
       className="relative z-10 w-full scroll-mt-[67px]"
     >
-      <div className="pixel-box-lg paper-grain p-5 sm:p-7">
+      <div className="pixel-box-lg paper-grain flex min-h-[290px] flex-col justify-center p-4 sm:min-h-[320px] sm:p-6">
         {/* Uploading / Processing State: Crate Intake -> Juggle */}
         {isBusy ? (
-          <div className="pixel-box bg-sage/40 p-5 text-center sm:p-7">
+          <div className="pixel-box flex flex-1 flex-col justify-center bg-sage/40 p-5 text-center sm:p-6">
             <div className="mx-auto mb-3 flex justify-center">
               <PixelCrate
                 mode={intakeDone ? "juggle" : "intake"}
