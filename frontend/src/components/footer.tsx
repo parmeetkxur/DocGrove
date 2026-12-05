@@ -14,27 +14,27 @@ export function Footer() {
     <footer className="mt-auto w-full">
       <PixelWaterStrip />
       <div className="bg-ink text-cream">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="inline-block bg-cream px-3 py-1.5 pixel-box">
+            <div className="inline-block bg-cream px-2.5 py-1 pixel-box">
               <DocGroveLogo />
             </div>
-            <p className="mt-3 text-xs text-sage">
+            <p className="mt-2 text-xs text-sage">
               Smaller PDFs today. More document tools coming soon.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-sage">
-              Upcoming Grove Tools (Coming Soon)
+          <div className="flex flex-col gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-sage">
+              Upcoming Grove Tools
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {FOOTER_UPCOMING.map((name) => (
                 <span
                   key={name}
-                  className="border-2 border-sage/40 bg-ink px-2.5 py-1 text-[11px] text-sage/90"
+                  className="border-2 border-sage/40 bg-ink px-2 py-0.5 text-[11px] text-sage/90"
                 >
-                  {name} · Coming Soon
+                  {name}
                 </span>
               ))}
             </div>

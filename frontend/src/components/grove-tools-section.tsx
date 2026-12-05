@@ -73,19 +73,19 @@ export function GroveToolsSection() {
     <section
       id="tools"
       aria-labelledby="tools-heading"
-      className="mx-auto w-full max-w-5xl scroll-mt-[67px] px-4 py-12 sm:px-6"
+      className="mx-auto w-full max-w-6xl scroll-mt-[67px] px-4 py-5 sm:px-6 sm:py-6"
     >
-      <div className="mb-8 text-center">
-        <span className="inline-block border-[3px] border-ink bg-pine px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_0_#12302B]">
+      <div className="mb-4 text-center">
+        <span className="inline-block border-[3px] border-ink bg-pine px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_0_#12302B]">
           The Grove
         </span>
         <h2
           id="tools-heading"
-          className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl"
+          className="mt-2 font-pixel text-2xl font-bold text-ink sm:text-3xl"
         >
           A Growing Toolkit of Trees
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-ink/85">
+        <p className="mx-auto mt-1 max-w-xl text-xs text-ink/85 sm:text-sm">
           Our vision:{" "}
           <span className="font-bold">
             Compress, convert and manage your documents.
@@ -94,21 +94,21 @@ export function GroveToolsSection() {
         </p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {/* Available tool: full-grown pine */}
         <a
           href="#compress"
-          className="pixel-box paper-grain p-5 flex flex-col items-center text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:col-span-2 lg:col-span-1"
+          className="pixel-box paper-grain flex flex-col items-center p-3.5 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:col-span-2 lg:col-span-1"
         >
-          <span className="mb-2 inline-block border-2 border-ink bg-pine px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+          <span className="mb-1 inline-block border-2 border-ink bg-pine px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
             Available
           </span>
-          <VoxelPine size="sm" className="my-2" />
-          <h3 className="font-pixel text-2xl font-bold text-ink">
+          <VoxelPine size="sm" className="my-1" />
+          <h3 className="font-pixel text-xl font-bold text-ink">
             Compress PDF
           </h3>
-          <p className="mt-1 text-xs text-ink/80">
-            Shrink PDF size with real Ghostscript presets.
+          <p className="mt-0.5 text-[11px] text-ink/80">
+            Shrink PDF size with Ghostscript.
           </p>
         </a>
 
@@ -118,13 +118,13 @@ export function GroveToolsSection() {
           return (
             <div
               key={tool}
-              className={`pixel-box paper-grain p-5 flex flex-col items-center text-center transition-colors ${
+              className={`pixel-box paper-grain flex flex-col items-center p-3.5 text-center transition-colors ${
                 isVoted ? "bg-amber-soft/35" : ""
               }`}
             >
-              <PixelSapling className="my-2" />
-              <h3 className="font-pixel text-xl font-bold text-ink">{tool}</h3>
-              <p className="mt-1 text-xs text-ink/75">
+              <PixelSapling className="my-1 scale-90" />
+              <h3 className="font-pixel text-lg font-bold text-ink">{tool}</h3>
+              <p className="mt-0.5 text-[11px] text-ink/75">
                 Sprouting in a future release.
               </p>
 
@@ -132,7 +132,7 @@ export function GroveToolsSection() {
                 type="button"
                 aria-pressed={isVoted}
                 onClick={() => toggleVote(tool)}
-                className={`pixel-btn mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold ${
+                className={`pixel-btn mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 px-3 py-1 text-xs font-bold ${
                   isVoted
                     ? "bg-amber text-ink"
                     : "bg-cream text-ink hover:bg-sage/60"
