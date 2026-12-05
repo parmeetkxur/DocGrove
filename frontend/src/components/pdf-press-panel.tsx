@@ -286,7 +286,7 @@ export function PdfPressPanel() {
       id="compress"
       aria-label="PDF Compression Press"
       data-drag-active={isDragActive ? "true" : "false"}
-      className="relative z-10 mx-auto -mt-3 w-full max-w-3xl px-4 pb-8 sm:px-6"
+      className="relative z-10 w-full"
     >
       <div className="pixel-box-lg paper-grain p-4 sm:p-6">
         {/* Uploading / Processing State: Crate Intake -> Juggle */}
@@ -628,93 +628,94 @@ export function PdfPressPanel() {
               </div>
             )}
 
-            <div className="mt-4">
-              <p
-                id="compression-level-label"
-                className="mb-2 text-xs font-bold uppercase tracking-wider text-ink"
-              >
-                Compression Level
-              </p>
-              <div
-                role="radiogroup"
-                aria-labelledby="compression-level-label"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-              >
-                {LEVELS.map((lvl) => {
-                  const selected = level === lvl.id;
-                  return (
-                    <button
-                      key={lvl.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setLevel(lvl.id)}
-                      className={`pixel-btn cursor-pointer px-3.5 py-2.5 text-left ${
-                        selected
-                          ? lvl.selectedClass
-                          : `bg-cream text-ink ${lvl.accentClass}`
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          {lvl.icon === "low" && (
-                            <PixelDocStack className="h-5 w-5 shrink-0" />
-                          )}
-                          {lvl.icon === "recommended" && (
-                            <PixelSproutStar className="h-5 w-5 shrink-0" />
-                          )}
-                          {lvl.icon === "high" && (
-                            <PixelSingleSheet className="h-5 w-5 shrink-0" />
-                          )}
-                          <span className="font-pixel text-lg font-bold">
-                            {lvl.label}
-                          </span>
-                        </div>
-                        {selected ? (
-                          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <span
-                            className={`border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                              lvl.id === "recommended"
-                                ? "bg-amber-soft text-ink"
-                                : "bg-sage/60 text-ink"
-                            }`}
-                          >
-                            {lvl.badge}
-                          </span>
-                        )}
-                      </div>
-                      <div
-                        className={`mt-1 text-xs ${
+            {selectedFile && (
+              <div className="animate-receipt-slide mt-4">
+                <p
+                  id="compression-level-label"
+                  className="mb-2 text-xs font-bold uppercase tracking-wider text-ink"
+                >
+                  Compression Level
+                </p>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="compression-level-label"
+                  className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+                >
+                  {LEVELS.map((lvl) => {
+                    const selected = level === lvl.id;
+                    return (
+                      <button
+                        key={lvl.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setLevel(lvl.id)}
+                        className={`pixel-btn cursor-pointer px-3.5 py-2.5 text-left ${
                           selected
-                            ? lvl.id === "recommended"
-                              ? "text-ink/85"
-                              : "text-cream/90"
-                            : "text-ink/75"
+                            ? lvl.selectedClass
+                            : `bg-cream text-ink ${lvl.accentClass}`
                         }`}
                       >
-                        {lvl.desc}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            {lvl.icon === "low" && (
+                              <PixelDocStack className="h-5 w-5 shrink-0" />
+                            )}
+                            {lvl.icon === "recommended" && (
+                              <PixelSproutStar className="h-5 w-5 shrink-0" />
+                            )}
+                            {lvl.icon === "high" && (
+                              <PixelSingleSheet className="h-5 w-5 shrink-0" />
+                            )}
+                            <span className="font-pixel text-lg font-bold">
+                              {lvl.label}
+                            </span>
+                          </div>
+                          {selected ? (
+                            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <span
+                              className={`border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                lvl.id === "recommended"
+                                  ? "bg-amber-soft text-ink"
+                                  : "bg-sage/60 text-ink"
+                              }`}
+                            >
+                              {lvl.badge}
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`mt-1 text-xs ${
+                            selected
+                              ? lvl.id === "recommended"
+                                ? "text-ink/85"
+                                : "text-cream/90"
+                              : "text-ink/75"
+                          }`}
+                        >
+                          {lvl.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row">
-              <div className="hidden shrink-0 sm:block">
-                <PixelRobotPress />
+                <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row">
+                  <div className="hidden shrink-0 sm:block">
+                    <PixelRobotPress />
+                  </div>
+                  <Button
+                    type="button"
+                    size="lg"
+                    onClick={handleCompress}
+                    className="w-full min-w-0 font-pixel text-xl sm:w-auto sm:flex-1"
+                  >
+                    Compress PDF
+                  </Button>
+                </div>
               </div>
-              <Button
-                type="button"
-                size="lg"
-                disabled={!selectedFile}
-                onClick={handleCompress}
-                className="w-full min-w-0 font-pixel text-xl sm:w-auto sm:flex-1"
-              >
-                Compress PDF
-              </Button>
-            </div>
+            )}
           </>
         )}
       </div>
