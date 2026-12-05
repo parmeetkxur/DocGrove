@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import {
   FileText,
@@ -82,40 +82,114 @@ function triggerBlobDownload(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function PixelCrate({ isOpen }: { isOpen: boolean }) {
+type CrateMode = "idle" | "open" | "intake" | "juggle" | "eject";
+
+function PixelCrate({
+  mode = "idle",
+  size = "md",
+}: {
+  mode?: CrateMode;
+  size?: "md" | "lg";
+}) {
+  const width = size === "lg" ? 132 : 108;
+  const height = size === "lg" ? 110 : 90;
+  const isOpen = mode === "open";
+  const showFlyingDoc = mode === "intake" || mode === "eject";
+
+  const lidClass =
+    mode === "intake"
+      ? "animate-lid-intake"
+      : mode === "eject"
+        ? "animate-lid-eject"
+        : "";
+
   return (
-    <svg
-      width="72"
-      height="60"
-      viewBox="0 0 24 20"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className="mx-auto transition-transform duration-150"
+    <div
+      className={`relative mx-auto flex items-center justify-center ${
+        mode === "juggle" ? "animate-crate-juggle" : ""
+      }`}
+      style={{ width, height }}
     >
-      <g
-        style={{
-          transform: isOpen ? "translate(-1px, -3px) rotate(-8deg)" : "none",
-          transformOrigin: "4px 6px",
-          transition: "transform 150ms steps(2)",
-        }}
+      {/* Flying pixel PDF document for intake / eject */}
+      {showFlyingDoc && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1 right-3 z-20 ${
+            mode === "intake" ? "animate-doc-throw-in" : "animate-doc-throw-out"
+          }`}
+        >
+          <svg
+            width="34"
+            height="40"
+            viewBox="0 0 12 14"
+            shapeRendering="crispEdges"
+          >
+            <rect x="1" y="0" width="8" height="1" fill="#12302B" />
+            <rect x="0" y="1" width="1" height="12" fill="#12302B" />
+            <rect x="11" y="3" width="1" height="10" fill="#12302B" />
+            <rect x="1" y="13" width="10" height="1" fill="#12302B" />
+            <rect x="9" y="1" width="2" height="2" fill="#12302B" />
+            <rect x="1" y="1" width="8" height="12" fill="#F6F3E7" />
+            <rect x="9" y="3" width="2" height="10" fill="#F6F3E7" />
+            <rect x="3" y="4" width="6" height="1" fill="#C0403B" />
+            <rect x="3" y="6" width="6" height="1" fill="#12302B" />
+            <rect x="3" y="8" width="5" height="1" fill="#12302B" />
+            <rect x="3" y="10" width="4" height="1" fill="#5F8F76" />
+          </svg>
+        </div>
+      )}
+
+      <svg
+        width={width}
+        height={height}
+        viewBox="0 0 28 24"
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+        className="overflow-visible"
       >
-        <rect x="2" y="3" width="20" height="3" fill="#C0403B" />
-        <rect x="2" y="2" width="20" height="1" fill="#12302B" />
-        <rect x="2" y="6" width="20" height="1" fill="#12302B" />
-        <rect x="1" y="3" width="1" height="3" fill="#12302B" />
-        <rect x="22" y="3" width="1" height="3" fill="#12302B" />
-        <rect x="10" y="4" width="4" height="1" fill="#F6F3E7" />
-      </g>
-      <rect x="3" y="8" width="18" height="10" fill="#D9A760" />
-      <rect x="3" y="8" width="18" height="1" fill="#12302B" />
-      <rect x="3" y="18" width="18" height="1" fill="#12302B" />
-      <rect x="2" y="8" width="1" height="10" fill="#12302B" />
-      <rect x="21" y="8" width="1" height="10" fill="#12302B" />
-      <rect x="5" y="11" width="14" height="1" fill="#B58242" />
-      <rect x="5" y="14" width="14" height="1" fill="#B58242" />
-      <rect x="9" y="9" width="6" height="8" fill="#E7BD7D" />
-      <rect x="11" y="11" width="2" height="4" fill="#12302B" />
-    </svg>
+        {/* Crate interior shadow when lid opens */}
+        <rect x="5" y="10" width="18" height="2" fill="#12302B" />
+
+        {/* Crate Body */}
+        <rect x="4" y="11" width="20" height="11" fill="#D9A760" />
+        <rect x="4" y="10" width="20" height="1" fill="#12302B" />
+        <rect x="4" y="22" width="20" height="1" fill="#12302B" />
+        <rect x="3" y="11" width="1" height="11" fill="#12302B" />
+        <rect x="24" y="11" width="1" height="11" fill="#12302B" />
+        {/* Wood slats & latch */}
+        <rect x="6" y="14" width="16" height="1" fill="#B58242" />
+        <rect x="6" y="18" width="16" height="1" fill="#B58242" />
+        <rect x="11" y="12" width="6" height="9" fill="#E7BD7D" />
+        <rect x="13" y="14" width="2" height="5" fill="#12302B" />
+
+        {/* Crate Lid ("box head") */}
+        <g
+          className={lidClass}
+          style={
+            isOpen
+              ? {
+                  transform: "translate(-6px, -5px) rotate(-24deg)",
+                  transformOrigin: "4px 10px",
+                  transition: "transform 150ms steps(2)",
+                }
+              : mode === "idle"
+                ? {
+                    transform: "none",
+                    transformOrigin: "4px 10px",
+                    transition: "transform 150ms steps(2)",
+                  }
+                : undefined
+          }
+        >
+          <rect x="3" y="5" width="22" height="4" fill="#C0403B" />
+          <rect x="3" y="4" width="22" height="1" fill="#12302B" />
+          <rect x="3" y="9" width="22" height="1" fill="#12302B" />
+          <rect x="2" y="5" width="1" height="4" fill="#12302B" />
+          <rect x="25" y="5" width="1" height="4" fill="#12302B" />
+          <rect x="11" y="6" width="6" height="1" fill="#F6F3E7" />
+        </g>
+      </svg>
+    </div>
   );
 }
 
@@ -123,6 +197,7 @@ export function PdfPressPanel() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [level, setLevel] = useState<CompressionLevel>("recommended");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [intakeDone, setIntakeDone] = useState(false);
 
   const {
     status,
@@ -136,6 +211,14 @@ export function PdfPressPanel() {
   } = useCompressPdf();
 
   const isBusy = status === "uploading" || status === "processing";
+
+  useEffect(() => {
+    if (!isBusy) return;
+    const timer = setTimeout(() => {
+      setIntakeDone(true);
+    }, 950);
+    return () => clearTimeout(timer);
+  }, [isBusy]);
 
   const onDrop = useCallback(
     (acceptedFiles: File[], rejections: FileRejection[]) => {
@@ -194,6 +277,7 @@ export function PdfPressPanel() {
   const handleCompress = () => {
     if (!selectedFile || isBusy) return;
     setValidationError(null);
+    setIntakeDone(false);
     void startCompression(selectedFile, level);
   };
 
@@ -205,17 +289,22 @@ export function PdfPressPanel() {
       className="relative z-10 mx-auto -mt-3 w-full max-w-3xl px-4 pb-8 sm:px-6"
     >
       <div className="pixel-box-lg paper-grain p-4 sm:p-6">
-        {/* Uploading / Processing State */}
+        {/* Uploading / Processing State: Crate Intake -> Juggle */}
         {isBusy ? (
           <div className="pixel-box bg-sage/40 p-5 text-center sm:p-7">
             <div className="mx-auto mb-3 flex justify-center">
-              <PixelRobotPress isWorking={true} />
+              <PixelCrate
+                mode={intakeDone ? "juggle" : "intake"}
+                size="lg"
+              />
             </div>
 
             <p className="font-pixel text-2xl font-bold text-ink">
-              {status === "uploading"
-                ? `Uploading to the press... ${uploadProgress}%`
-                : "Stomping streams with Ghostscript..."}
+              {!intakeDone
+                ? "Tossing PDF into the crate..."
+                : status === "uploading"
+                  ? `Uploading to the press... ${uploadProgress}%`
+                  : "Juggling & compressing with Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {selectedFile?.name} ({formatBytes(selectedFile?.size ?? 0)})
@@ -298,6 +387,11 @@ export function PdfPressPanel() {
                   />
 
                   <div className="p-5 sm:p-6">
+                    {/* Crate ejecting the compressed PDF */}
+                    <div className="mb-3 flex justify-center">
+                      <PixelCrate mode="eject" size="lg" />
+                    </div>
+
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-3">
                       <div>
                         <p className="text-[11px] font-bold uppercase tracking-widest text-ink/70">
@@ -461,7 +555,7 @@ export function PdfPressPanel() {
                 />
 
                 <input {...getInputProps()} aria-label="Upload PDF file" />
-                <PixelCrate isOpen={isDragActive} />
+                <PixelCrate mode={isDragActive ? "open" : "idle"} size="md" />
 
                 <p className="mt-2 font-pixel text-2xl font-bold text-ink">
                   {isDragActive
@@ -616,7 +710,7 @@ export function PdfPressPanel() {
                 size="lg"
                 disabled={!selectedFile}
                 onClick={handleCompress}
-                className="w-full font-pixel text-xl"
+                className="w-full min-w-0 font-pixel text-xl sm:w-auto sm:flex-1"
               >
                 Compress PDF
               </Button>
