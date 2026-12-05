@@ -7,7 +7,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b-[3px] border-ink bg-cream/95 backdrop-blur-xs">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-8"
       >
         <Link
           href="#top"
