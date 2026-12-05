@@ -97,9 +97,6 @@ export function GroveToolsSection() {
           <h3 className="font-pixel text-lg font-bold text-ink">
             Compress PDF
           </h3>
-          <p className="mt-0.5 text-[11px] text-ink/80">
-            Shrink PDF size with Ghostscript.
-          </p>
           <span className="pixel-btn mt-auto inline-flex w-full items-center justify-center bg-pine px-3 py-1 text-xs font-bold text-white">
             Use Tool →
           </span>
@@ -117,9 +114,6 @@ export function GroveToolsSection() {
             >
               <PixelSapling className="my-0.5 scale-75" />
               <h3 className="font-pixel text-lg font-bold text-ink">{tool}</h3>
-              <p className="mt-0.5 text-[11px] text-ink/75">
-                Sprouting in a future release.
-              </p>
 
               <button
                 type="button"
