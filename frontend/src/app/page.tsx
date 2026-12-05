@@ -8,10 +8,12 @@ import { PdfPressPanel } from "@/components/pdf-press-panel";
 import { TrustSection } from "@/components/trust-section";
 import { GroveToolsSection } from "@/components/grove-tools-section";
 import { Footer } from "@/components/footer";
+import { ScrollToTopOnLoad } from "@/components/scroll-to-top-on-load";
 
 export default function Home() {
   return (
     <div id="top" className="flex min-h-screen flex-col bg-sage text-ink">
+      <ScrollToTopOnLoad />
       <Navbar />
 
       <main className="flex-1">
