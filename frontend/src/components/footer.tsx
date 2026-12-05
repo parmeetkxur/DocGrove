@@ -1,4 +1,7 @@
-import { MessageSquare } from "lucide-react";
+"use client";
+
+import React, { useState } from "react";
+import { MessageSquare, Send, X, Check } from "lucide-react";
 import { DocGroveLogo, PixelWaterStrip } from "@/components/pixel-art";
 
 function TinySprout() {
@@ -54,8 +57,83 @@ function TinyAmberSprout() {
 }
 
 export function Footer() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [senderEmail, setSenderEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const feedbackEndpoint = process.env.NEXT_PUBLIC_FEEDBACK_ENDPOINT?.trim();
+  const feedbackEmail = process.env.NEXT_PUBLIC_FEEDBACK_EMAIL?.trim();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = message.trim();
+    if (!trimmed) {
+      setError("Please enter a short message.");
+      return;
+    }
+    setError(null);
+
+    if (feedbackEndpoint) {
+      setSending(true);
+      try {
+        const res = await fetch(feedbackEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            email: senderEmail.trim() || "anonymous",
+            message: trimmed,
+            source: "DocGrove Footer",
+          }),
+        });
+        if (!res.ok) {
+          throw new Error("Could not send feedback right now.");
+        }
+        setSent(true);
+        setMessage("");
+        setSenderEmail("");
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to send feedback."
+        );
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
+    if (feedbackEmail) {
+      const subject = encodeURIComponent("DocGrove Feedback");
+      const body = encodeURIComponent(
+        senderEmail.trim()
+          ? `From: ${senderEmail.trim()}\n\n${trimmed}`
+          : trimmed
+      );
+      window.location.href = `mailto:${feedbackEmail}?subject=${subject}&body=${body}`;
+      setSent(true);
+      setMessage("");
+      setSenderEmail("");
+      return;
+    }
+
+    setError(
+      "Feedback email is not configured yet (set NEXT_PUBLIC_FEEDBACK_ENDPOINT or NEXT_PUBLIC_FEEDBACK_EMAIL)."
+    );
+  };
+
+  const closeModal = () => {
+    setIsOpen(false);
+    setSent(false);
+    setError(null);
+  };
+
   return (
-    <footer className="w-full">
+    <footer className="relative w-full">
       {/* Grounded pixel sprout seam seated directly on the top border line */}
       <div
         aria-hidden="true"
@@ -80,8 +158,8 @@ export function Footer() {
 
       <PixelWaterStrip />
       <div className="bg-ink text-cream">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-3.5 sm:grid-cols-3 sm:px-6">
-          {/* Left: Logo badge */}
+        <div className="grid w-full grid-cols-1 items-center gap-3 px-4 py-3.5 sm:grid-cols-3 sm:px-8">
+          {/* Left: Logo badge aligned with header left logo */}
           <div className="justify-self-start">
             <div className="inline-flex items-center bg-cream px-2.5 py-1 pixel-box">
               <DocGroveLogo />
@@ -89,24 +167,142 @@ export function Footer() {
           </div>
 
           {/* Center: Copyright */}
-          <p className="text-xs text-sage/85 sm:justify-self-center">
-            &copy; 2026 DocGrove
+          <p className="text-center text-xs text-sage/85 sm:justify-self-center">
+            &copy; 2026 DocGrove. All rights reserved.
           </p>
 
-          {/* Right: Feedback link */}
+          {/* Right: Feedback trigger */}
           <div className="sm:justify-self-end">
-            <a
-              href="https://github.com/parmeetkxur/DocGrove/issues/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pixel-btn inline-flex items-center gap-1.5 bg-cream px-3 py-1 text-xs font-bold text-ink hover:bg-amber-soft"
+            <button
+              type="button"
+              onClick={() => {
+                setSent(false);
+                setError(null);
+                setIsOpen(true);
+              }}
+              className="pixel-btn inline-flex cursor-pointer items-center gap-1.5 bg-cream px-3 py-1 text-xs font-bold text-ink hover:bg-amber-soft"
             >
               <MessageSquare className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
               Feedback
-            </a>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Compact Feedback Modal */}
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="feedback-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+          onClick={closeModal}
+        >
+          <div
+            className="pixel-box-lg paper-grain w-full max-w-md p-5 text-ink"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b-2 border-ink/20 pb-3">
+              <h3
+                id="feedback-modal-title"
+                className="font-pixel text-2xl font-bold text-ink"
+              >
+                Send Feedback
+              </h3>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Close feedback dialog"
+                className="pixel-btn cursor-pointer bg-cream p-1 text-ink hover:bg-sage/60"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {sent ? (
+              <div className="mt-4 text-center">
+                <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center border-[3px] border-ink bg-pine text-white">
+                  <Check className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <p className="font-pixel text-xl font-bold text-ink">
+                  Thanks for your feedback!
+                </p>
+                <p className="mt-1 text-xs text-ink/80">
+                  Your message has been delivered.
+                </p>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="pixel-btn mt-4 cursor-pointer bg-coral-dark px-4 py-1.5 text-xs font-bold text-white hover:bg-coral"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
+                <div>
+                  <label
+                    htmlFor="feedback-email"
+                    className="mb-1 block text-xs font-bold text-ink"
+                  >
+                    Your Email (optional)
+                  </label>
+                  <input
+                    id="feedback-email"
+                    type="email"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full border-[3px] border-ink bg-cream px-3 py-2 text-xs text-ink placeholder:text-ink/45 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="feedback-message"
+                    className="mb-1 block text-xs font-bold text-ink"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="feedback-message"
+                    rows={3}
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Share a bug, suggestion, or feature idea..."
+                    className="w-full resize-none border-[3px] border-ink bg-cream px-3 py-2 text-xs text-ink placeholder:text-ink/45 focus:outline-none"
+                  />
+                </div>
+
+                {error && (
+                  <p className="border-2 border-ink bg-coral/20 px-3 py-1.5 text-[11px] font-bold text-ink">
+                    {error}
+                  </p>
+                )}
+
+                <div className="mt-1 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="pixel-btn cursor-pointer bg-cream px-3 py-1.5 text-xs font-bold text-ink hover:bg-sage/60"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="pixel-btn inline-flex cursor-pointer items-center gap-1.5 bg-coral-dark px-4 py-1.5 text-xs font-bold text-white hover:bg-coral disabled:opacity-60"
+                  >
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    {sending ? "Sending..." : "Send Feedback"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </footer>
   );
 }
