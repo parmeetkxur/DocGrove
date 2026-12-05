@@ -79,20 +79,31 @@ export function Footer() {
     if (feedbackEndpoint) {
       setSending(true);
       try {
+        const payload: Record<string, string> = {
+          message: trimmed,
+          source: "DocGrove Footer",
+        };
+        if (senderEmail.trim()) {
+          payload.email = senderEmail.trim();
+        }
         const res = await fetch(feedbackEndpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: JSON.stringify({
-            email: senderEmail.trim() || "anonymous",
-            message: trimmed,
-            source: "DocGrove Footer",
-          }),
+          body: JSON.stringify(payload),
         });
         if (!res.ok) {
-          throw new Error("Could not send feedback right now.");
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+            errors?: Array<{ message?: string }>;
+          } | null;
+          const detail =
+            errBody?.errors?.[0]?.message ||
+            errBody?.error ||
+            "Could not send feedback right now.";
+          throw new Error(detail);
         }
         setSent(true);
         setMessage("");
