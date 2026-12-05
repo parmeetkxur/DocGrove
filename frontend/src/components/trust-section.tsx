@@ -70,9 +70,6 @@ export function TrustSection() {
         >
           Built for Temporary Processing
         </h2>
-        <p className="mx-auto mt-1.5 max-w-xl text-sm text-ink/85">
-          Your documents are compressed on the fly and never kept around.
-        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3 md:gap-5">
