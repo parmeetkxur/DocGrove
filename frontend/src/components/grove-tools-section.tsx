@@ -103,6 +103,9 @@ export function GroveToolsSection() {
           <p className="mt-0.5 text-[11px] text-ink/80">
             Shrink PDF size with Ghostscript.
           </p>
+          <span className="pixel-btn mt-auto inline-flex w-full items-center justify-center bg-pine px-3 py-1 text-xs font-bold text-white">
+            Use Tool →
+          </span>
         </a>
 
         {/* Interactive Sapling Cards: upvote what ships next */}
