@@ -73,31 +73,31 @@ export function GroveToolsSection() {
   return (
     <section
       aria-labelledby="tools-heading"
-      className="mx-auto w-full max-w-6xl px-4 pt-3 pb-2 sm:px-6"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-4 sm:px-6 sm:py-5"
     >
-      <div className="mb-3 text-center">
+      <div className="mb-5 text-center">
         <span className="inline-block border-[3px] border-ink bg-pine px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_0_#12302B]">
           The Grove
         </span>
         <h2
           id="tools-heading"
-          className="mt-1.5 font-pixel text-2xl font-bold text-ink sm:text-3xl"
+          className="mt-2 font-pixel text-2xl font-bold text-ink sm:text-3xl"
         >
           A Growing Toolkit of Trees
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {/* Available tool: full-grown pine */}
         <a
           href="#compress"
-          className="pixel-box paper-grain flex flex-col items-center p-3 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink"
+          className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:p-5"
         >
-          <VoxelPine size="sm" className="my-0.5 scale-75" />
-          <h3 className="font-pixel text-lg font-bold text-ink">
+          <VoxelPine size="sm" className="my-1" />
+          <h3 className="mt-1 font-pixel text-xl font-bold text-ink">
             Compress PDF
           </h3>
-          <span className="pixel-btn mt-auto inline-flex w-full items-center justify-center bg-pine px-3 py-1 text-xs font-bold text-white">
+          <span className="pixel-btn mt-auto inline-flex w-full items-center justify-center bg-pine px-3 py-1.5 text-xs font-bold text-white">
             Use Tool →
           </span>
         </a>
@@ -108,18 +108,20 @@ export function GroveToolsSection() {
           return (
             <div
               key={tool}
-              className={`pixel-box paper-grain flex flex-col items-center p-3 text-center transition-colors ${
+              className={`pixel-box paper-grain flex flex-col items-center p-4 text-center transition-colors sm:p-5 ${
                 isVoted ? "bg-amber-soft/35" : ""
               }`}
             >
-              <PixelSapling className="my-0.5 scale-75" />
-              <h3 className="font-pixel text-lg font-bold text-ink">{tool}</h3>
+              <PixelSapling className="my-1" />
+              <h3 className="mt-1 font-pixel text-xl font-bold text-ink">
+                {tool}
+              </h3>
 
               <button
                 type="button"
                 aria-pressed={isVoted}
                 onClick={() => toggleVote(tool)}
-                className={`pixel-btn mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 px-3 py-1 text-xs font-bold ${
+                className={`pixel-btn mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold ${
                   isVoted
                     ? "bg-amber text-ink"
                     : "bg-cream text-ink hover:bg-sage/60"
