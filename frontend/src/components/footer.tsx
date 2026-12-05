@@ -134,25 +134,32 @@ export function Footer() {
 
   return (
     <footer className="relative w-full">
-      {/* Grounded pixel sprout seam seated directly on the top border line */}
+      {/* Grounded pixel sprout seam spread across the full width */}
       <div
         aria-hidden="true"
-        className="relative z-10 mx-auto -mb-[3px] flex h-4 max-w-6xl items-end justify-center gap-6 px-4 sm:gap-8"
+        className="relative z-10 -mb-[3px] flex h-4 w-full items-end justify-between overflow-hidden px-4 sm:px-8"
       >
         <TinySprout />
         <TinyLeafTuft />
         <TinyAmberSprout />
         <TinySprout />
         <TinyLeafTuft />
-        <span className="hidden sm:inline-flex items-end gap-8">
+        <TinyAmberSprout />
+        <span className="hidden sm:inline-flex items-end gap-10">
           <TinySprout />
-          <TinyAmberSprout />
           <TinyLeafTuft />
+          <TinyAmberSprout />
         </span>
-        <span className="hidden md:inline-flex items-end gap-8">
+        <span className="hidden md:inline-flex items-end gap-10">
           <TinySprout />
           <TinyLeafTuft />
           <TinyAmberSprout />
+        </span>
+        <span className="hidden lg:inline-flex items-end gap-10">
+          <TinySprout />
+          <TinyLeafTuft />
+          <TinyAmberSprout />
+          <TinySprout />
         </span>
       </div>
 

@@ -201,13 +201,14 @@ export function PixelWaterStrip({ className = "" }: { className?: string }) {
       className={`w-full overflow-hidden border-t-[3px] border-ink bg-[#8AB8AF] ${className}`}
     >
       <div className="h-3 w-full bg-[#A8CFC6] border-b-[3px] border-ink/30" />
-      <div className="flex gap-8 px-4 py-1.5 opacity-60">
-        <span className="inline-block h-1 w-10 bg-cream" />
-        <span className="inline-block h-1 w-6 bg-cream" />
-        <span className="inline-block h-1 w-14 bg-cream" />
-        <span className="inline-block h-1 w-8 bg-cream" />
-        <span className="inline-block h-1 w-12 bg-cream hidden sm:inline-block" />
-        <span className="inline-block h-1 w-8 bg-cream hidden md:inline-block" />
+      <div className="px-4 py-1.5">
+        <div
+          className="h-1 w-full opacity-60"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(90deg, #F6F3E7 0px, #F6F3E7 40px, transparent 40px, transparent 72px, #F6F3E7 72px, #F6F3E7 96px, transparent 96px, transparent 128px, #F6F3E7 128px, #F6F3E7 184px, transparent 184px, transparent 216px)",
+          }}
+        />
       </div>
     </div>
   );
