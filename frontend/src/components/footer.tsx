@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="w-full">
       <PixelWaterStrip />
       <div className="bg-ink text-cream">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-block bg-cream px-2.5 py-1 pixel-box">
               <DocGroveLogo />
