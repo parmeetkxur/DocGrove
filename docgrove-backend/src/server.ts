@@ -1,11 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { env } from './src/config/env';
-import { errorHandler } from './src/middleware/error-handler';
-import compressRouter from './src/routes/compress.route';
-import healthRouter from './src/routes/health.route';
-import { sweepStaleUploads } from './src/utils/file-cleanup';
+import { env } from './config/env';
+import { errorHandler } from './middleware/error-handler';
+import compressRouter from './routes/compress.route';
+import healthRouter from './routes/health.route';
+import { sweepStaleUploads } from './utils/file-cleanup';
 
 const app = express();
 

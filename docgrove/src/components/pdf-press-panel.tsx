@@ -10,10 +10,13 @@ import {
   Check,
   Loader2,
   RotateCcw,
+  Download,
+  ArrowRight,
 } from "lucide-react";
-import { PixelRobotPress } from "@/components/pixel-art";
+import { PixelPaperStack, PixelRobotPress } from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
 import { useCompressPdf } from "@/hooks/use-compress-pdf";
+import { buildCompressedFilename } from "@/lib/compress-api";
 import {
   CompressionLevel,
   MAX_FILE_SIZE_BYTES,
@@ -31,6 +34,17 @@ const LEVELS: ReadonlyArray<{
   { id: "recommended", label: "Recommended", desc: "Balanced" },
   { id: "high", label: "High", desc: "Smallest file" },
 ];
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function PixelCrate({ isOpen }: { isOpen: boolean }) {
   return (
@@ -198,24 +212,144 @@ export function PdfPressPanel() {
             </div>
           </div>
         ) : status === "success" && result ? (
-          /* Temporary Phase 6 Success Summary (upgraded with paper stacks in Phase 7) */
-          <div className="pixel-box bg-pine/15 p-6 text-center">
-            <p className="font-pixel text-2xl font-bold text-ink">
-              Compression Complete
-            </p>
-            <p className="mt-2 text-sm text-ink">
-              {formatBytes(result.originalSize)} →{" "}
-              <span className="font-bold">
-                {formatBytes(result.compressedSize)}
-              </span>
-            </p>
-            <div className="mt-4 flex justify-center gap-3">
-              <Button type="button" variant="outline" onClick={handleRemove}>
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                Compress another
-              </Button>
-            </div>
-          </div>
+          (() => {
+            const isSmaller = result.compressedSize < result.originalSize;
+            const savedBytes = Math.max(
+              0,
+              result.originalSize - result.compressedSize
+            );
+            const rawPercent =
+              result.originalSize > 0 && isSmaller
+                ? (savedBytes / result.originalSize) * 100
+                : 0;
+            const savedLabel =
+              rawPercent >= 1
+                ? `${Math.round(rawPercent)}% smaller`
+                : isSmaller
+                  ? "< 1% smaller"
+                  : "No size reduction";
+
+            return (
+              <div className="pixel-box bg-sage/35 p-5 sm:p-7">
+                <div className="text-center">
+                  <span
+                    className={`inline-block border-2 border-ink px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
+                      isSmaller ? "bg-pine text-white" : "bg-cream text-ink"
+                    }`}
+                  >
+                    {isSmaller ? "Press Complete" : "Already Optimized"}
+                  </span>
+                  <h2 className="mt-2 font-pixel text-3xl font-bold text-ink">
+                    {isSmaller
+                      ? `Saved ${savedLabel}!`
+                      : "Could Not Shrink Further"}
+                  </h2>
+                  <p className="mt-1 truncate text-xs text-ink/75">
+                    {result.originalName}
+                  </p>
+                </div>
+
+                {/* Before / After Pixel Paper Stacks */}
+                <div className="mt-6 grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="pixel-box flex flex-col items-center bg-cream p-4 text-center">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                      Before
+                    </span>
+                    <PixelPaperStack variant="tall" className="my-2" />
+                    <p className="font-pixel text-xl font-bold text-ink">
+                      {formatBytes(result.originalSize)}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col items-center justify-center gap-1.5">
+                    <ArrowRight
+                      className="h-6 w-6 rotate-90 text-ink sm:rotate-0"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${
+                        isSmaller
+                          ? "bg-pine text-white"
+                          : "bg-coral/20 text-ink"
+                      }`}
+                    >
+                      {isSmaller
+                        ? `-${formatBytes(savedBytes)}`
+                        : savedLabel}
+                    </span>
+                  </div>
+
+                  <div className="pixel-box flex flex-col items-center bg-cream p-4 text-center">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                      After
+                    </span>
+                    <PixelPaperStack
+                      variant={isSmaller ? "compact" : "tall"}
+                      className="my-2"
+                    />
+                    <p className="font-pixel text-xl font-bold text-ink">
+                      {formatBytes(result.compressedSize)}
+                    </p>
+                  </div>
+                </div>
+
+                {!isSmaller && (
+                  <p className="mt-4 border-[3px] border-ink bg-cream px-4 py-3 text-center text-xs font-bold text-ink sm:text-sm">
+                    This PDF is already tightly packed — Ghostscript output (
+                    {formatBytes(result.compressedSize)}) was not smaller than
+                    your original ({formatBytes(result.originalSize)}). We
+                    recommend keeping your original file.
+                  </p>
+                )}
+
+                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                  {isSmaller ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="lg"
+                      onClick={() =>
+                        triggerBlobDownload(
+                          result.blob,
+                          buildCompressedFilename(result.originalName)
+                        )
+                      }
+                      className="font-pixel text-xl"
+                    >
+                      <Download className="h-5 w-5" aria-hidden="true" />
+                      Download Compressed PDF
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="lg"
+                      onClick={() =>
+                        triggerBlobDownload(
+                          selectedFile ?? result.blob,
+                          result.originalName
+                        )
+                      }
+                      className="font-pixel text-xl"
+                    >
+                      <Download className="h-5 w-5" aria-hidden="true" />
+                      Download Original PDF
+                    </Button>
+                  )}
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={handleRemove}
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    Compress another
+                  </Button>
+                </div>
+              </div>
+            );
+          })()
         ) : (
           /* Idle / Drag-over / File Selected / Error View */
           <>

@@ -193,3 +193,49 @@ export function PixelWaterStrip({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+export function PixelPaperStack({
+  variant = "tall",
+  className = "",
+}: {
+  variant?: "tall" | "compact";
+  className?: string;
+}) {
+  const isTall = variant === "tall";
+  const sheets = isTall ? [0, 3, 6, 9, 12] : [9, 12];
+
+  return (
+    <svg
+      width="64"
+      height="64"
+      viewBox="0 0 20 20"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Ground shadow */}
+      <rect x="3" y="17" width="14" height="2" fill="#12302B" opacity="0.2" />
+      {sheets.map((yOffset, idx) => (
+        <g key={yOffset}>
+          {/* Sheet ink border */}
+          <rect x="3" y={yOffset + 1} width="14" height="4" fill="#12302B" />
+          {/* Sheet face */}
+          <rect
+            x="4"
+            y={yOffset + 2}
+            width="12"
+            height="2"
+            fill={idx === 0 ? "#F6F3E7" : "#DDEBE4"}
+          />
+          {/* Subtle text lines on top sheet */}
+          {idx === 0 && (
+            <>
+              <rect x="5" y={yOffset + 2} width="5" height="1" fill="#5F8F76" />
+              <rect x="11" y={yOffset + 2} width="4" height="1" fill="#EC625C" />
+            </>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
