@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: docgrove-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GS_BINARY
+        value: gs
+      - key: MAX_FILE_SIZE_MB
+        value: "50"
+      - key: GS_TIMEOUT_MS
+        value: "60000"
+      - key: MAX_CONCURRENT_JOBS
+        value: "2"
