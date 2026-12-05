@@ -2,22 +2,22 @@
 node_modules/
 
 # Next.js
-docgrove/.next/
-docgrove/out/
+frontend/.next/
+frontend/out/
 
 # Backend build & temp uploads
-docgrove-backend/dist/
-docgrove-backend/uploads/*
-!docgrove-backend/uploads/.gitkeep
+backend/dist/
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # Environment files
 .env
 .env.local
 .env.*.local
-docgrove/.env*
-!docgrove/.env.example
-docgrove-backend/.env
-!docgrove-backend/.env.example
+frontend/.env*
+!frontend/.env.example
+backend/.env
+!backend/.env.example
 
 # OS / Editor
 .DS_Store
