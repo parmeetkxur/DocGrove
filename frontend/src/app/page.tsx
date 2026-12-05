@@ -56,17 +56,13 @@ export default function Home() {
             />
 
             <div className="relative z-10 mx-auto flex max-w-7xl items-end justify-center gap-6 px-4 sm:px-8 md:gap-12 lg:gap-16">
-              {/* Left pines: distant horizon tree + foreground pair spaced away from crate */}
+              {/* Left pines: spaced away from crate */}
               <div
                 aria-hidden="true"
                 className="hidden shrink-0 items-end gap-3 pb-6 md:flex"
               >
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
                 <VoxelPine size="sm" className="pine-sway-target" />
-                <VoxelPine
-                  size="sm"
-                  className="pine-sway-target mb-1 scale-75 opacity-45 hidden xl:block"
-                />
               </div>
 
               {/* Central Press Crate */}
@@ -74,15 +70,11 @@ export default function Home() {
                 <PdfPressPanel />
               </div>
 
-              {/* Right pines: distant horizon tree + foreground pair spaced away from crate */}
+              {/* Right pines: spaced away from crate */}
               <div
                 aria-hidden="true"
                 className="hidden shrink-0 items-end gap-3 pb-6 md:flex"
               >
-                <VoxelPine
-                  size="sm"
-                  className="pine-sway-target mb-1 scale-75 opacity-45 hidden xl:block"
-                />
                 <VoxelPine size="sm" className="pine-sway-target" />
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
               </div>
