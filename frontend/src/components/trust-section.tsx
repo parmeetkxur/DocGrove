@@ -1,4 +1,12 @@
-import { ShieldCheck, Trash2, LockKeyhole } from "lucide-react";
+import { ShieldCheck, Trash2, LockKeyhole, ArrowRight } from "lucide-react";
+import { PixelBird } from "@/components/pixel-art";
+
+const PIPELINE_STEPS = [
+  { step: "01", label: "UUID Upload", detail: "50 MB cap · .pdf" },
+  { step: "02", label: "Magic Bytes", detail: "Checks %PDF-" },
+  { step: "03", label: "Ghostscript", detail: "-dSAFER · 60s cap" },
+  { step: "04", label: "Auto-Delete", detail: "Unlinked on close" },
+];
 
 const TRUST_ITEMS = [
   {
@@ -50,9 +58,9 @@ export function TrustSection() {
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="mx-auto flex min-h-[calc(100dvh-67px)] w-full max-w-6xl scroll-mt-[67px] flex-col justify-start px-4 pt-8 pb-12 sm:px-6 [@media(max-height:650px)]:min-h-0"
+      className="mx-auto w-full max-w-6xl scroll-mt-[67px] px-4 py-12 sm:px-6 sm:py-16"
     >
-      <div className="mb-6 text-center">
+      <div className="mb-7 text-center">
         <span className="inline-block border-[3px] border-ink bg-cream px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0_0_#12302B]">
           Privacy &amp; Safety
         </span>
@@ -73,9 +81,23 @@ export function TrustSection() {
           return (
             <div
               key={item.title}
-              className="pixel-box pixel-studs paper-grain flex flex-col gap-3 p-6 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1E3A2F]"
+              className="group pixel-box pixel-studs paper-grain relative flex flex-col gap-3 overflow-hidden p-6 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1E3A2F]"
             >
-              <div className="flex items-center justify-between gap-2">
+              {/* Small pixel birds that fly inside the box when hovered */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-10 left-16 opacity-0 animate-card-bird-1"
+              >
+                <PixelBird className="scale-75" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-14 left-24 opacity-0 animate-card-bird-2"
+              >
+                <PixelBird className="scale-[0.6]" />
+              </div>
+
+              <div className="relative z-10 flex items-center justify-between gap-2">
                 <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-ink bg-pine text-white shadow-[3px_3px_0_0_#12302B]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
@@ -83,15 +105,46 @@ export function TrustSection() {
                   {item.tag}
                 </span>
               </div>
-              <h3 className="font-pixel text-xl font-bold text-ink">
+              <h3 className="relative z-10 font-pixel text-xl font-bold text-ink">
                 {item.title}
               </h3>
-              <p className="text-xs leading-relaxed text-ink/85 sm:text-sm">
+              <p className="relative z-10 text-xs leading-relaxed text-ink/85 sm:text-sm">
                 {item.description}
               </p>
             </div>
           );
         })}
+      </div>
+
+      {/* Compact Ephemeral Job Pipeline Strip */}
+      <div className="pixel-box paper-grain mt-6 p-4 sm:p-5">
+        <p className="mb-3 text-center text-[11px] font-bold uppercase tracking-widest text-ink/70">
+          How Every Request Flows
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PIPELINE_STEPS.map((item, idx) => (
+            <div
+              key={item.step}
+              className="flex items-center gap-2.5 border-2 border-ink bg-sage/35 px-3 py-2.5"
+            >
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center border-2 border-ink bg-pine font-pixel text-sm font-bold text-white">
+                {item.step}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-pixel text-base font-bold text-ink">
+                  {item.label}
+                </p>
+                <p className="truncate text-[11px] text-ink/75">{item.detail}</p>
+              </div>
+              {idx < PIPELINE_STEPS.length - 1 && (
+                <ArrowRight
+                  className="hidden h-4 w-4 shrink-0 text-ink/50 lg:block"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

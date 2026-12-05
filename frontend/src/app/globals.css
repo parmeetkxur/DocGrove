@@ -197,6 +197,40 @@
   }
 }
 
+@keyframes cardBirdFly1 {
+  0% {
+    opacity: 0;
+    transform: translate(-12px, 12px);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(96px, -18px);
+  }
+}
+
+@keyframes cardBirdFly2 {
+  0% {
+    opacity: 0;
+    transform: translate(-8px, 6px);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(78px, -24px);
+  }
+}
+
 @keyframes pineSway {
   0%, 100% {
     transform: rotate(0deg);
@@ -336,6 +370,14 @@
   animation: birdFlap 0.9s steps(2) infinite;
 }
 
+.group:hover .animate-card-bird-1 {
+  animation: cardBirdFly1 1.8s steps(10) infinite;
+}
+
+.group:hover .animate-card-bird-2 {
+  animation: cardBirdFly2 2.2s steps(12) 0.25s infinite;
+}
+
 .animate-press-bounce {
   animation: pressBounce 0.65s steps(2) infinite;
 }
@@ -386,6 +428,8 @@ main:has([data-drag-active="true"]) .pine-sway-target {
   .animate-cloud-drift-slow,
   .animate-bird-glide,
   .animate-bird-flap,
+  .group:hover .animate-card-bird-1,
+  .group:hover .animate-card-bird-2,
   .animate-press-bounce,
   .animate-receipt-slide,
   .animate-stepped-sweep,
