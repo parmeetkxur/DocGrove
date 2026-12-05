@@ -73,7 +73,7 @@ export function GroveToolsSection() {
     <section
       id="tools"
       aria-labelledby="tools-heading"
-      className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6"
+      className="mx-auto w-full max-w-5xl scroll-mt-24 px-4 py-12 sm:px-6"
     >
       <div className="mb-8 text-center">
         <span className="inline-block border-[3px] border-ink bg-pine px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_0_#12302B]">

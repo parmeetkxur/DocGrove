@@ -4,8 +4,13 @@ const TRUST_ITEMS = [
   {
     icon: ShieldCheck,
     title: "Real Ghostscript Engine",
-    description:
-      "Every file is processed by Ghostscript with -dSAFER enabled. No fake percentages or simulated compression.",
+    description: (
+      <>
+        Every file is processed by Ghostscript with{" "}
+        <span className="whitespace-nowrap font-bold">-dSAFER</span> enabled.
+        No fake percentages or simulated compression.
+      </>
+    ),
   },
   {
     icon: Trash2,
@@ -15,7 +20,7 @@ const TRUST_ITEMS = [
   },
   {
     icon: LockKeyhole,
-    title: "Zero Accounts or Storage",
+    title: "No Accounts or Storage",
     description:
       "No sign-ups, no database, and no cloud buckets. Stale temporary files are also swept automatically on server startup.",
   },
@@ -26,9 +31,9 @@ export function TrustSection() {
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6"
+      className="mx-auto flex min-h-[calc(100dvh-76px)] w-full max-w-6xl scroll-mt-24 flex-col justify-center px-4 py-8 sm:px-6 [@media(max-height:650px)]:min-h-0"
     >
-      <div className="mb-8 text-center">
+      <div className="mb-7 text-center">
         <span className="inline-block border-[3px] border-ink bg-cream px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0_0_#12302B]">
           Privacy &amp; Safety
         </span>
@@ -49,7 +54,7 @@ export function TrustSection() {
           return (
             <div
               key={item.title}
-              className="pixel-box pixel-studs paper-grain p-5 flex flex-col gap-3"
+              className="pixel-box pixel-studs paper-grain flex flex-col gap-3 px-6 py-5"
             >
               <div className="inline-flex h-10 w-10 items-center justify-center border-[3px] border-ink bg-pine text-white shadow-[3px_3px_0_0_#12302B]">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -66,7 +71,7 @@ export function TrustSection() {
       </div>
 
       {/* Live Ghostscript Ephemeral Lifecycle Terminal */}
-      <div className="mt-7 border-[3px] border-ink bg-ink text-cream shadow-[6px_6px_0_0_#12302B] rounded-[2px]">
+      <div className="mt-6 border-[3px] border-ink bg-ink text-cream shadow-[6px_6px_0_0_#12302B] rounded-[2px]">
         <div className="flex items-center justify-between border-b-2 border-pine/40 px-4 py-2 text-xs">
           <div className="flex items-center gap-2 font-bold text-amber">
             <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -78,7 +83,7 @@ export function TrustSection() {
             <span className="inline-block h-2.5 w-2.5 bg-pine" />
           </div>
         </div>
-        <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[11px] leading-relaxed text-sage sm:text-xs">
+        <pre className="overflow-x-auto whitespace-pre px-4 py-3.5 font-mono text-xs leading-relaxed text-sage sm:text-sm">
           <code>
             <span className="text-amber">$</span> upload{" "}
             <span className="text-cream/70">-&gt;</span> /uploads/job-uuid.pdf{" "}

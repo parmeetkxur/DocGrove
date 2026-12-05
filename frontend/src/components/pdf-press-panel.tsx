@@ -286,7 +286,7 @@ export function PdfPressPanel() {
       id="compress"
       aria-label="PDF Compression Press"
       data-drag-active={isDragActive ? "true" : "false"}
-      className="relative z-10 w-full"
+      className="relative z-10 w-full scroll-mt-24"
     >
       <div className="pixel-box-lg paper-grain p-5 sm:p-7">
         {/* Uploading / Processing State: Crate Intake -> Juggle */}
