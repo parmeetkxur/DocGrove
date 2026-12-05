@@ -1,3 +1,4 @@
+import { MessageSquare } from "lucide-react";
 import { DocGroveLogo, PixelWaterStrip } from "@/components/pixel-art";
 
 function TinySprout() {
@@ -8,7 +9,7 @@ function TinySprout() {
       viewBox="0 0 8 8"
       shapeRendering="crispEdges"
       aria-hidden="true"
-      className="shrink-0"
+      className="block shrink-0"
     >
       <rect x="1" y="2" width="2" height="2" fill="#5F8F76" />
       <rect x="5" y="1" width="2" height="2" fill="#5F8F76" />
@@ -25,7 +26,7 @@ function TinyLeafTuft() {
       viewBox="0 0 7 6"
       shapeRendering="crispEdges"
       aria-hidden="true"
-      className="shrink-0"
+      className="block shrink-0"
     >
       <rect x="1" y="2" width="1" height="4" fill="#4F7B64" />
       <rect x="3" y="1" width="1" height="5" fill="#5F8F76" />
@@ -42,7 +43,7 @@ function TinyAmberSprout() {
       viewBox="0 0 8 8"
       shapeRendering="crispEdges"
       aria-hidden="true"
-      className="shrink-0"
+      className="block shrink-0"
     >
       <rect x="3" y="1" width="2" height="2" fill="#E9A83B" />
       <rect x="1" y="3" width="2" height="2" fill="#5F8F76" />
@@ -55,10 +56,10 @@ function TinyAmberSprout() {
 export function Footer() {
   return (
     <footer className="w-full">
-      {/* Cohesive row of varied pixel sprouts along the top footer seam */}
+      {/* Grounded pixel sprout seam seated directly on the top border line */}
       <div
         aria-hidden="true"
-        className="mx-auto flex h-4 max-w-6xl items-end justify-center gap-6 px-4 sm:gap-8"
+        className="relative z-10 mx-auto -mb-[3px] flex h-4 max-w-6xl items-end justify-center gap-6 px-4 sm:gap-8"
       >
         <TinySprout />
         <TinyLeafTuft />
@@ -79,23 +80,30 @@ export function Footer() {
 
       <PixelWaterStrip />
       <div className="bg-ink text-cream">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-3.5 sm:grid-cols-3 sm:px-6">
+          {/* Left: Logo badge */}
+          <div className="justify-self-start">
             <div className="inline-flex items-center bg-cream px-2.5 py-1 pixel-box">
               <DocGroveLogo />
             </div>
-            <p className="text-xs leading-snug text-sage">
-              Smaller PDFs today. More document tools coming soon.
-            </p>
           </div>
 
-          <div className="flex flex-col justify-center gap-0.5 text-xs leading-tight sm:text-right">
-            <p className="font-bold text-cream">
-              Ghostscript (-dSAFER) · 50 MB max
-            </p>
-            <p className="text-[11px] text-sage/85">
-              Files unlinked on stream close or error
-            </p>
+          {/* Center: Copyright */}
+          <p className="text-xs text-sage/85 sm:justify-self-center">
+            &copy; 2026 DocGrove
+          </p>
+
+          {/* Right: Feedback link */}
+          <div className="sm:justify-self-end">
+            <a
+              href="https://github.com/parmeetkxur/DocGrove/issues/new"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pixel-btn inline-flex items-center gap-1.5 bg-cream px-3 py-1 text-xs font-bold text-ink hover:bg-amber-soft"
+            >
+              <MessageSquare className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+              Feedback
+            </a>
           </div>
         </div>
       </div>
