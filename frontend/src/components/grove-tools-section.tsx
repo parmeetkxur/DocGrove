@@ -93,11 +93,13 @@ export function GroveToolsSection() {
           href="#compress"
           className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:p-5"
         >
-          <VoxelPine size="sm" className="my-1" />
+          <div className="my-1 flex h-11 w-11 items-center justify-center">
+            <VoxelPine size="sm" className="h-11 w-11" />
+          </div>
           <h3 className="mt-1 font-pixel text-xl font-bold text-ink">
             Compress PDF
           </h3>
-          <span className="pixel-btn mt-auto inline-flex w-full items-center justify-center bg-pine px-3 py-1.5 text-xs font-bold text-white">
+          <span className="pixel-btn mt-3 inline-flex w-full items-center justify-center bg-pine px-3 py-1.5 text-xs font-bold text-white">
             Use Tool →
           </span>
         </a>
