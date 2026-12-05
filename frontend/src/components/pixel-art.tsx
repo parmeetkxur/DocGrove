@@ -41,8 +41,8 @@ export function DocGroveLogo({ className = "" }: { className?: string }) {
 export function PixelCloud({ className = "" }: { className?: string }) {
   return (
     <svg
-      width="96"
-      height="40"
+      width="116"
+      height="48"
       viewBox="0 0 24 10"
       shapeRendering="crispEdges"
       aria-hidden="true"
@@ -52,6 +52,64 @@ export function PixelCloud({ className = "" }: { className?: string }) {
       <rect x="3" y="3" width="16" height="2" fill="#F6F3E7" />
       <rect x="1" y="5" width="22" height="3" fill="#F6F3E7" />
       <rect x="2" y="8" width="20" height="1" fill="#DDEBE4" />
+    </svg>
+  );
+}
+
+export function PixelBird({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="20"
+      height="10"
+      viewBox="0 0 10 5"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={`animate-bird-flap ${className}`}
+    >
+      <rect x="0" y="1" width="2" height="1" fill="#12302B" />
+      <rect x="2" y="2" width="2" height="1" fill="#12302B" />
+      <rect x="4" y="3" width="2" height="1" fill="#12302B" />
+      <rect x="6" y="2" width="2" height="1" fill="#12302B" />
+      <rect x="8" y="1" width="2" height="1" fill="#12302B" />
+    </svg>
+  );
+}
+
+export function PixelWildflower({
+  variant = "coral",
+  className = "",
+}: {
+  variant?: "coral" | "cream" | "amber";
+  className?: string;
+}) {
+  const petalColor =
+    variant === "coral"
+      ? "#C0403B"
+      : variant === "amber"
+        ? "#E9A83B"
+        : "#F6F3E7";
+  const centerColor = variant === "cream" ? "#E9A83B" : "#F6F3E7";
+
+  return (
+    <svg
+      width="18"
+      height="22"
+      viewBox="0 0 9 11"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Petals */}
+      <rect x="3" y="0" width="3" height="2" fill={petalColor} />
+      <rect x="1" y="2" width="2" height="3" fill={petalColor} />
+      <rect x="6" y="2" width="2" height="3" fill={petalColor} />
+      <rect x="3" y="5" width="3" height="1" fill={petalColor} />
+      {/* Center */}
+      <rect x="3" y="2" width="3" height="3" fill={centerColor} />
+      {/* Stem & leaves */}
+      <rect x="4" y="6" width="1" height="5" fill="#12302B" />
+      <rect x="2" y="8" width="2" height="1" fill="#5F8F76" />
+      <rect x="5" y="9" width="2" height="1" fill="#5F8F76" />
     </svg>
   );
 }

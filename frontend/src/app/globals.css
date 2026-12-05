@@ -166,13 +166,34 @@
 
 @keyframes cloudDrift {
   0% {
-    transform: translateX(-16px) translateY(0px);
+    transform: translateX(-28px) translateY(0px);
   }
   50% {
-    transform: translateX(18px) translateY(-3px);
+    transform: translateX(34px) translateY(-4px);
   }
   100% {
-    transform: translateX(-16px) translateY(0px);
+    transform: translateX(-28px) translateY(0px);
+  }
+}
+
+@keyframes birdGlide {
+  0% {
+    transform: translateX(-18px) translateY(0px);
+  }
+  50% {
+    transform: translateX(22px) translateY(-5px);
+  }
+  100% {
+    transform: translateX(-18px) translateY(0px);
+  }
+}
+
+@keyframes birdFlap {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.55);
   }
 }
 
@@ -299,11 +320,20 @@
 }
 
 .animate-cloud-drift {
-  animation: cloudDrift 16s steps(16) infinite;
+  animation: cloudDrift 10s steps(14) infinite;
 }
 
 .animate-cloud-drift-slow {
-  animation: cloudDrift 22s steps(20) infinite reverse;
+  animation: cloudDrift 13s steps(16) infinite reverse;
+}
+
+.animate-bird-glide {
+  animation: birdGlide 14s steps(16) infinite;
+}
+
+.animate-bird-flap {
+  transform-origin: center;
+  animation: birdFlap 0.9s steps(2) infinite;
 }
 
 .animate-press-bounce {
@@ -354,6 +384,8 @@ main:has([data-drag-active="true"]) .pine-sway-target {
   .animate-float-slow,
   .animate-cloud-drift,
   .animate-cloud-drift-slow,
+  .animate-bird-glide,
+  .animate-bird-flap,
   .animate-press-bounce,
   .animate-receipt-slide,
   .animate-stepped-sweep,
