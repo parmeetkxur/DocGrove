@@ -18,7 +18,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-6 text-sm font-bold sm:flex">
           <a
-            href="#compress"
+            href="#top"
             className="hover:text-coral-dark transition-colors underline-offset-4 hover:underline"
           >
             Compress
@@ -37,7 +37,7 @@ export function Navbar() {
           </a>
         </div>
 
-        <a href="#compress">
+        <a href="#top">
           <Button size="sm" className="sm:h-10 sm:px-4 sm:text-sm">
             Compress a PDF
           </Button>

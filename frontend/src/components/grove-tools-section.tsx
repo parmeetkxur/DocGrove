@@ -90,7 +90,7 @@ export function GroveToolsSection() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {/* Available tool: full-grown pine */}
         <a
-          href="#compress"
+          href="#top"
           className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:p-5"
         >
           <div className="my-1 flex h-11 w-11 items-center justify-center">
