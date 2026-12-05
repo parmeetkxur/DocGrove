@@ -386,25 +386,25 @@ export function PdfPressPanel() {
                     className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
                   />
 
-                  <div className="p-5 sm:p-6">
+                  <div className="p-3.5 sm:p-4">
                     {/* Crate ejecting the compressed PDF */}
-                    <div className="mb-3 flex justify-center">
-                      <PixelCrate mode="eject" size="lg" />
+                    <div className="mb-1 flex justify-center">
+                      <PixelCrate mode="eject" size="md" />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-2">
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-ink/70">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-ink/70">
                           DocGrove Press Receipt
                         </p>
-                        <h2 className="font-pixel text-2xl font-bold text-ink sm:text-3xl">
+                        <h2 className="font-pixel text-lg font-bold text-ink sm:text-xl">
                           {isSmaller
                             ? "Ready for Dispatch"
                             : "Could Not Shrink Further"}
                         </h2>
                       </div>
                       <span
-                        className={`border-[3px] border-ink px-3 py-1 font-pixel text-lg font-bold shadow-[3px_3px_0_0_#12302B] ${
+                        className={`border-[3px] border-ink px-2.5 py-0.5 font-pixel text-base font-bold shadow-[3px_3px_0_0_#12302B] ${
                           isSmaller
                             ? "bg-pine text-white"
                             : "bg-amber-soft text-ink"
@@ -414,50 +414,50 @@ export function PdfPressPanel() {
                       </span>
                     </div>
 
-                    <p className="mt-2 truncate text-xs font-bold text-ink/80">
+                    <p className="mt-1.5 truncate text-[11px] font-bold text-ink/80">
                       FILE: {result.originalName}
                     </p>
 
                     {/* Before / After Pixel Paper Stacks */}
-                    <div className="mt-4 grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-                      <div className="pixel-box flex flex-col items-center bg-sage/25 p-3 text-center">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                    <div className="mt-2.5 grid items-center gap-2.5 sm:grid-cols-[1fr_auto_1fr]">
+                      <div className="pixel-box flex flex-col items-center bg-sage/25 px-3 py-2 text-center">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
                           Original Size
                         </span>
-                        <PixelPaperStack variant="tall" className="my-1.5" />
-                        <p className="font-pixel text-xl font-bold text-ink">
+                        <PixelPaperStack variant="tall" className="my-0.5 h-10 w-10" />
+                        <p className="font-pixel text-base font-bold text-ink sm:text-lg">
                           {formatBytes(result.originalSize)}
                         </p>
                       </div>
 
                       <div className="flex flex-col items-center justify-center gap-1">
                         <ArrowRight
-                          className="h-6 w-6 rotate-90 text-ink sm:rotate-0"
+                          className="h-5 w-5 rotate-90 text-ink sm:rotate-0"
                           aria-hidden="true"
                         />
                         {isSmaller && (
-                          <span className="border-2 border-ink bg-amber-soft px-2 py-0.5 text-[11px] font-bold text-ink">
+                          <span className="border-2 border-ink bg-amber-soft px-2 py-0.5 text-[10px] font-bold text-ink">
                             -{formatBytes(savedBytes)}
                           </span>
                         )}
                       </div>
 
-                      <div className="pixel-box flex flex-col items-center bg-sage/25 p-3 text-center">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                      <div className="pixel-box flex flex-col items-center bg-sage/25 px-3 py-2 text-center">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
                           Compressed Size
                         </span>
                         <PixelPaperStack
                           variant={isSmaller ? "compact" : "tall"}
-                          className="my-1.5"
+                          className="my-0.5 h-10 w-10"
                         />
-                        <p className="font-pixel text-xl font-bold text-ink">
+                        <p className="font-pixel text-base font-bold text-ink sm:text-lg">
                           {formatBytes(result.compressedSize)}
                         </p>
                       </div>
                     </div>
 
                     {!isSmaller && (
-                      <p className="mt-4 border-[3px] border-ink bg-amber-soft/70 px-4 py-2.5 text-center text-xs font-bold text-ink">
+                      <p className="mt-2.5 border-[3px] border-ink bg-amber-soft/70 px-3 py-2 text-center text-[11px] font-bold text-ink">
                         This PDF is already tightly packed — Ghostscript output (
                         {formatBytes(result.compressedSize)}) was not smaller than
                         your original ({formatBytes(result.originalSize)}). We
@@ -465,37 +465,37 @@ export function PdfPressPanel() {
                       </p>
                     )}
 
-                    <div className="mt-5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-4 sm:flex-row">
+                    <div className="mt-3 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2.5 sm:flex-row">
                       {isSmaller ? (
                         <Button
                           type="button"
                           variant="default"
-                          size="lg"
+                          size="default"
                           onClick={() =>
                             triggerBlobDownload(
                               result.blob,
                               buildCompressedFilename(result.originalName)
                             )
                           }
-                          className="w-full font-pixel text-xl sm:w-auto"
+                          className="w-full font-pixel text-base sm:w-auto"
                         >
-                          <Download className="h-5 w-5" aria-hidden="true" />
+                          <Download className="h-4 w-4" aria-hidden="true" />
                           Download Compressed PDF
                         </Button>
                       ) : (
                         <Button
                           type="button"
                           variant="default"
-                          size="lg"
+                          size="default"
                           onClick={() =>
                             triggerBlobDownload(
                               selectedFile ?? result.blob,
                               result.originalName
                             )
                           }
-                          className="w-full font-pixel text-xl sm:w-auto"
+                          className="w-full font-pixel text-base sm:w-auto"
                         >
-                          <Download className="h-5 w-5" aria-hidden="true" />
+                          <Download className="h-4 w-4" aria-hidden="true" />
                           Download Original PDF
                         </Button>
                       )}
