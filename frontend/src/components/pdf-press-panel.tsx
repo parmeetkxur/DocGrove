@@ -288,7 +288,7 @@ export function PdfPressPanel() {
       data-drag-active={isDragActive ? "true" : "false"}
       className="relative z-10 w-full"
     >
-      <div className="pixel-box-lg paper-grain p-4 sm:p-6">
+      <div className="pixel-box-lg paper-grain p-5 sm:p-7">
         {/* Uploading / Processing State: Crate Intake -> Juggle */}
         {isBusy ? (
           <div className="pixel-box bg-sage/40 p-5 text-center sm:p-7">
@@ -520,7 +520,7 @@ export function PdfPressPanel() {
             {!selectedFile ? (
               <div
                 {...getRootProps()}
-                className={`relative cursor-pointer border-[4px] p-5 text-center transition-colors sm:p-6 shadow-[inset_0_0_0_3px_rgba(18,48,43,0.12)] ${
+                className={`relative cursor-pointer border-[4px] p-6 text-center transition-colors sm:p-8 shadow-[inset_0_0_0_3px_rgba(18,48,43,0.12)] ${
                   isDragActive
                     ? "border-amber bg-amber-soft/45"
                     : validationError

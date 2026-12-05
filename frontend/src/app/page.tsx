@@ -15,8 +15,8 @@ export default function Home() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero with layered pixel sky, drifting clouds & forest clearing filling the first viewport */}
-        <section className="relative flex min-h-[calc(100dvh-68px)] flex-col justify-center overflow-hidden py-6 sm:py-8">
+        {/* Hero with layered pixel sky, drifting clouds & forest clearing locked to 100dvh */}
+        <section className="relative flex min-h-[calc(100dvh-67px)] flex-col justify-between overflow-hidden pt-4 pb-0 [@media(max-height:650px)]:min-h-0">
           {/* Drifting pixel clouds (hidden on narrow mobile for clean readability) */}
           <PixelCloud className="pointer-events-none absolute top-5 left-6 hidden opacity-90 sm:block animate-cloud-drift" />
           <PixelCloud className="pointer-events-none absolute top-8 right-10 hidden opacity-85 md:block animate-cloud-drift-slow" />
@@ -41,25 +41,25 @@ export default function Home() {
             <PixelBird className="scale-75" />
           </div>
 
-          <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <div className="relative z-10 mx-auto my-auto max-w-3xl px-4 py-4 text-center sm:px-6">
             <h1 className="font-pixel text-3xl font-bold leading-tight text-ink sm:text-5xl">
               Compress PDF Files Without the Hassle.
             </h1>
           </div>
 
-          {/* Forest Clearing: distant + foreground flanking pines & central press crate */}
-          <div className="relative mt-6 sm:mt-8">
-            {/* Green pixel ground strip anchored behind the clearing base */}
+          {/* Forest Clearing: flanking pines & central press crate anchored to bottom grass line */}
+          <div className="relative w-full">
+            {/* Green pixel ground strip flush at the bottom edge of the first viewport */}
             <div
-              className="pixel-grass-strip pointer-events-none absolute inset-x-0 bottom-3 h-5 w-full"
+              className="pixel-grass-strip pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
               aria-hidden="true"
             />
 
-            <div className="relative z-10 mx-auto flex max-w-7xl items-end justify-center gap-6 px-4 sm:px-8 md:gap-12 lg:gap-16">
-              {/* Left pines: spaced away from crate */}
+            <div className="relative z-10 mx-auto flex max-w-7xl items-end justify-center gap-6 px-4 pb-4 sm:px-8 sm:pb-5 md:gap-12 lg:gap-16">
+              {/* Left pines: spaced away from crate, resting on the grass line */}
               <div
                 aria-hidden="true"
-                className="hidden shrink-0 items-end gap-3 pb-6 md:flex"
+                className="hidden shrink-0 items-end gap-3 md:flex"
               >
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
                 <VoxelPine size="sm" className="pine-sway-target" />
@@ -70,10 +70,10 @@ export default function Home() {
                 <PdfPressPanel />
               </div>
 
-              {/* Right pines: spaced away from crate */}
+              {/* Right pines: spaced away from crate, resting on the grass line */}
               <div
                 aria-hidden="true"
-                className="hidden shrink-0 items-end gap-3 pb-6 md:flex"
+                className="hidden shrink-0 items-end gap-3 md:flex"
               >
                 <VoxelPine size="sm" className="pine-sway-target" />
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
