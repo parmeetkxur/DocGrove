@@ -71,9 +71,8 @@ export function GroveToolsSection() {
 
   return (
     <section
-      id="tools"
       aria-labelledby="tools-heading"
-      className="mx-auto w-full max-w-6xl scroll-mt-[67px] px-4 py-5 sm:px-6 sm:py-6"
+      className="mx-auto w-full max-w-6xl px-4 pt-6 pb-4 sm:px-6"
     >
       <div className="mb-4 text-center">
         <span className="inline-block border-[3px] border-ink bg-pine px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_0_#12302B]">
@@ -85,20 +84,13 @@ export function GroveToolsSection() {
         >
           A Growing Toolkit of Trees
         </h2>
-        <p className="mx-auto mt-1 max-w-xl text-xs text-ink/85 sm:text-sm">
-          Our vision:{" "}
-          <span className="font-bold">
-            Compress, convert and manage your documents.
-          </span>{" "}
-          Vote on which sapling should sprout next.
-        </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Available tool: full-grown pine */}
         <a
           href="#compress"
-          className="pixel-box paper-grain flex flex-col items-center p-3.5 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:col-span-2 lg:col-span-1"
+          className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink"
         >
           <span className="mb-1 inline-block border-2 border-ink bg-pine px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
             Available
@@ -118,7 +110,7 @@ export function GroveToolsSection() {
           return (
             <div
               key={tool}
-              className={`pixel-box paper-grain flex flex-col items-center p-3.5 text-center transition-colors ${
+              className={`pixel-box paper-grain flex flex-col items-center p-4 text-center transition-colors ${
                 isVoted ? "bg-amber-soft/35" : ""
               }`}
             >

@@ -83,10 +83,16 @@ export default function Home() {
         </section>
 
         <TrustSection />
-        <GroveToolsSection />
-      </main>
 
-      <Footer />
+        {/* Tools + Footer framed together in one viewport */}
+        <div
+          id="tools"
+          className="flex min-h-[calc(100dvh-67px)] scroll-mt-[67px] flex-col justify-between [@media(max-height:650px)]:min-h-0"
+        >
+          <GroveToolsSection />
+          <Footer />
+        </div>
+      </main>
     </div>
   );
 }
