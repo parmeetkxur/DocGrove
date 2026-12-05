@@ -9,6 +9,8 @@
   --color-coral-dark: #C0403B;
   --color-pine: #5F8F76;
   --color-cream: #F6F3E7;
+  --color-amber: #E9A83B;
+  --color-amber-soft: #F9E6B3;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -117,6 +119,30 @@
   background-size: 12px 12px;
 }
 
+/* Subtle stationery paper-grain dither for cream cards */
+.paper-grain {
+  background-color: #F6F3E7;
+  background-image:
+    radial-gradient(#12302B0D 1px, transparent 1px),
+    radial-gradient(#5F8F7612 1px, transparent 1px);
+  background-size: 8px 8px, 12px 12px;
+  background-position: 0 0, 4px 4px;
+}
+
+/* Serrated pixel receipt edge */
+.pixel-receipt-edge-top {
+  height: 8px;
+  background:
+    linear-gradient(135deg, transparent 50%, #12302B 50%) 0 0 / 12px 8px repeat-x,
+    linear-gradient(225deg, transparent 50%, #12302B 50%) 0 0 / 12px 8px repeat-x;
+}
+
+.pixel-receipt-teeth {
+  background-image: radial-gradient(circle at 6px 0, #CDE0D8 4px, transparent 4px);
+  background-size: 12px 8px;
+  background-repeat: repeat-x;
+}
+
 .pixel-grass-strip {
   background: repeating-linear-gradient(
     90deg,
@@ -138,6 +164,30 @@
   }
 }
 
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(-16px) translateY(0px);
+  }
+  50% {
+    transform: translateX(18px) translateY(-3px);
+  }
+  100% {
+    transform: translateX(-16px) translateY(0px);
+  }
+}
+
+@keyframes pineSway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
 @keyframes pressBounce {
   0%, 100% {
     transform: translateY(0px);
@@ -147,12 +197,54 @@
   }
 }
 
+@keyframes receiptSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes steppedSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
 .animate-float-slow {
   animation: floatSlow 4s steps(4) infinite;
 }
 
+.animate-cloud-drift {
+  animation: cloudDrift 16s steps(16) infinite;
+}
+
+.animate-cloud-drift-slow {
+  animation: cloudDrift 22s steps(20) infinite reverse;
+}
+
 .animate-press-bounce {
-  animation: pressBounce 0.7s steps(2) infinite;
+  animation: pressBounce 0.65s steps(2) infinite;
+}
+
+.animate-receipt-slide {
+  animation: receiptSlideDown 240ms steps(4) forwards;
+}
+
+.animate-stepped-sweep {
+  animation: steppedSweep 1.2s steps(8) infinite;
+}
+
+/* Trigger pine sway when a file is dragged over the dropzone */
+main:has([data-drag-active="true"]) .pine-sway-target {
+  transform-origin: bottom center;
+  animation: pineSway 0.8s steps(3) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -160,7 +252,12 @@
     scroll-behavior: auto;
   }
   .animate-float-slow,
-  .animate-press-bounce {
+  .animate-cloud-drift,
+  .animate-cloud-drift-slow,
+  .animate-press-bounce,
+  .animate-receipt-slide,
+  .animate-stepped-sweep,
+  main:has([data-drag-active="true"]) .pine-sway-target {
     animation: none !important;
   }
   .pixel-btn {

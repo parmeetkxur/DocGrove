@@ -239,3 +239,66 @@ export function PixelPaperStack({
     </svg>
   );
 }
+
+export function PixelDocStack({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="2" y="2" width="10" height="12" fill="#12302B" />
+      <rect x="3" y="3" width="8" height="10" fill="#DDEBE4" />
+      <rect x="4" y="4" width="10" height="11" fill="#12302B" />
+      <rect x="5" y="5" width="8" height="9" fill="#F6F3E7" />
+      <rect x="6" y="7" width="6" height="1" fill="#5F8F76" />
+      <rect x="6" y="9" width="6" height="1" fill="#12302B" />
+      <rect x="6" y="11" width="4" height="1" fill="#12302B" />
+    </svg>
+  );
+}
+
+export function PixelSproutStar({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="7" y="1" width="2" height="3" fill="#12302B" />
+      <rect x="7" y="2" width="2" height="2" fill="#E9A83B" />
+      <rect x="3" y="5" width="4" height="3" fill="#12302B" />
+      <rect x="4" y="6" width="2" height="1" fill="#5F8F76" />
+      <rect x="9" y="4" width="4" height="3" fill="#12302B" />
+      <rect x="10" y="5" width="2" height="1" fill="#5F8F76" />
+      <rect x="7" y="6" width="2" height="7" fill="#12302B" />
+      <rect x="5" y="13" width="6" height="2" fill="#12302B" />
+    </svg>
+  );
+}
+
+export function PixelSingleSheet({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="4" y="2" width="8" height="12" fill="#12302B" />
+      <rect x="5" y="3" width="6" height="10" fill="#F6F3E7" />
+      <rect x="9" y="3" width="2" height="2" fill="#EC625C" />
+      <rect x="6" y="6" width="4" height="1" fill="#12302B" />
+      <rect x="6" y="8" width="4" height="1" fill="#12302B" />
+      <rect x="6" y="10" width="3" height="1" fill="#C0403B" />
+    </svg>
+  );
+}

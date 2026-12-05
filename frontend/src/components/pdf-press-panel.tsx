@@ -13,7 +13,13 @@ import {
   Download,
   ArrowRight,
 } from "lucide-react";
-import { PixelPaperStack, PixelRobotPress } from "@/components/pixel-art";
+import {
+  PixelDocStack,
+  PixelPaperStack,
+  PixelRobotPress,
+  PixelSingleSheet,
+  PixelSproutStar,
+} from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
 import { useCompressPdf } from "@/hooks/use-compress-pdf";
 import { buildCompressedFilename } from "@/lib/compress-api";
@@ -29,11 +35,41 @@ const LEVELS: ReadonlyArray<{
   id: CompressionLevel;
   label: string;
   desc: string;
+  badge: string;
+  accentClass: string;
+  selectedClass: string;
+  icon: "low" | "recommended" | "high";
 }> = [
-  { id: "low", label: "Low", desc: "Best quality" },
-  { id: "recommended", label: "Recommended", desc: "Balanced" },
-  { id: "high", label: "High", desc: "Smallest file" },
+  {
+    id: "low",
+    label: "Low",
+    desc: "Best quality",
+    badge: "300 DPI",
+    accentClass: "border-pine/70 hover:bg-pine/10",
+    selectedClass: "bg-pine text-white border-ink",
+    icon: "low",
+  },
+  {
+    id: "recommended",
+    label: "Recommended",
+    desc: "Balanced",
+    badge: "Popular",
+    accentClass: "border-amber hover:bg-amber-soft/45",
+    selectedClass: "bg-amber text-ink border-ink",
+    icon: "recommended",
+  },
+  {
+    id: "high",
+    label: "High",
+    desc: "Smallest file",
+    badge: "Compact",
+    accentClass: "border-coral-dark/70 hover:bg-coral/10",
+    selectedClass: "bg-coral-dark text-white border-ink",
+    icon: "high",
+  },
 ];
+
+const PROGRESS_BLOCKS = 12;
 
 function triggerBlobDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -165,12 +201,13 @@ export function PdfPressPanel() {
     <section
       id="compress"
       aria-label="PDF Compression Press"
-      className="relative z-10 mx-auto -mt-4 w-full max-w-3xl px-4 pb-8 sm:px-6"
+      data-drag-active={isDragActive ? "true" : "false"}
+      className="relative z-10 mx-auto -mt-3 w-full max-w-3xl px-4 pb-8 sm:px-6"
     >
-      <div className="pixel-box-lg bg-cream p-5 sm:p-7">
+      <div className="pixel-box-lg paper-grain p-4 sm:p-6">
         {/* Uploading / Processing State */}
         {isBusy ? (
-          <div className="pixel-box bg-sage/40 p-6 text-center sm:p-8">
+          <div className="pixel-box bg-sage/40 p-5 text-center sm:p-7">
             <div className="mx-auto mb-3 flex justify-center">
               <PixelRobotPress isWorking={true} />
             </div>
@@ -178,29 +215,51 @@ export function PdfPressPanel() {
             <p className="font-pixel text-2xl font-bold text-ink">
               {status === "uploading"
                 ? `Uploading to the press... ${uploadProgress}%`
-                : "Compressing with Ghostscript..."}
+                : "Stomping streams with Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {selectedFile?.name} ({formatBytes(selectedFile?.size ?? 0)})
             </p>
 
-            {/* Progress Bar */}
-            <div className="mx-auto mt-4 h-6 w-full max-w-md border-[3px] border-ink bg-cream p-0.5">
+            {/* Retro Stepped Pixel Progress Bar */}
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={status === "uploading" ? uploadProgress : undefined}
+              className="mx-auto mt-4 w-full max-w-md border-[3px] border-ink bg-cream p-1 shadow-[3px_3px_0_0_#12302B]"
+            >
               {status === "uploading" ? (
-                <div
-                  className="h-full bg-pine transition-all duration-150"
-                  style={{ width: `${uploadProgress}%` }}
-                />
+                <div className="grid grid-cols-12 gap-1">
+                  {Array.from({ length: PROGRESS_BLOCKS }).map((_, idx) => {
+                    const threshold = ((idx + 1) / PROGRESS_BLOCKS) * 100;
+                    const filled = uploadProgress >= threshold - 4;
+                    return (
+                      <div
+                        key={idx}
+                        className={`h-4 border border-ink/30 transition-colors duration-100 ${
+                          filled ? "bg-pine" : "bg-sage/40"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
               ) : (
-                <div className="flex h-full items-center justify-center gap-2 bg-coral/25 text-xs font-bold text-ink">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  <span>Crunching streams &amp; images...</span>
+                <div className="relative h-5 overflow-hidden bg-sage/40">
+                  <div className="animate-stepped-sweep absolute inset-y-0 w-1/3 bg-amber border-x-2 border-ink" />
+                  <div className="relative z-10 flex h-full items-center justify-center gap-1.5 text-[11px] font-bold text-ink">
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Crunching streams &amp; images...</span>
+                  </div>
                 </div>
               )}
             </div>
 
             {isServerWaking && (
-              <p className="mt-3 inline-block border-2 border-ink bg-cream px-3 py-1 text-xs font-bold text-ink">
+              <p className="mt-3 inline-block border-2 border-ink bg-amber-soft px-3 py-1 text-xs font-bold text-ink">
                 Server may be waking up from sleep — hang tight...
               </p>
             )}
@@ -222,130 +281,141 @@ export function PdfPressPanel() {
               result.originalSize > 0 && isSmaller
                 ? (savedBytes / result.originalSize) * 100
                 : 0;
-            const savedLabel =
+            const savedBadgeText =
               rawPercent >= 1
-                ? `${Math.round(rawPercent)}% smaller`
+                ? `-${Math.round(rawPercent)}% LIGHTER`
                 : isSmaller
-                  ? "< 1% smaller"
-                  : "No size reduction";
+                  ? "<1% LIGHTER"
+                  : "ALREADY OPTIMIZED";
 
             return (
-              <div className="pixel-box bg-sage/35 p-5 sm:p-7">
-                <div className="text-center">
-                  <span
-                    className={`inline-block border-2 border-ink px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                      isSmaller ? "bg-pine text-white" : "bg-cream text-ink"
-                    }`}
-                  >
-                    {isSmaller ? "Press Complete" : "Already Optimized"}
-                  </span>
-                  <h2 className="mt-2 font-pixel text-3xl font-bold text-ink">
-                    {isSmaller
-                      ? `Saved ${savedLabel}!`
-                      : "Could Not Shrink Further"}
-                  </h2>
-                  <p className="mt-1 truncate text-xs text-ink/75">
-                    {result.originalName}
-                  </p>
-                </div>
+              <div className="animate-receipt-slide mx-auto max-w-2xl">
+                {/* Printed Receipt Result Card with serrated pixel edges */}
+                <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
+                  <div
+                    aria-hidden="true"
+                    className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
+                  />
 
-                {/* Before / After Pixel Paper Stacks */}
-                <div className="mt-6 grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
-                  <div className="pixel-box flex flex-col items-center bg-cream p-4 text-center">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
-                      Before
-                    </span>
-                    <PixelPaperStack variant="tall" className="my-2" />
-                    <p className="font-pixel text-xl font-bold text-ink">
-                      {formatBytes(result.originalSize)}
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-widest text-ink/70">
+                          DocGrove Press Receipt
+                        </p>
+                        <h2 className="font-pixel text-2xl font-bold text-ink sm:text-3xl">
+                          {isSmaller
+                            ? "Ready for Dispatch"
+                            : "Could Not Shrink Further"}
+                        </h2>
+                      </div>
+                      <span
+                        className={`border-[3px] border-ink px-3 py-1 font-pixel text-lg font-bold shadow-[3px_3px_0_0_#12302B] ${
+                          isSmaller
+                            ? "bg-pine text-white"
+                            : "bg-amber-soft text-ink"
+                        }`}
+                      >
+                        {savedBadgeText}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 truncate text-xs font-bold text-ink/80">
+                      FILE: {result.originalName}
                     </p>
+
+                    {/* Before / After Pixel Paper Stacks */}
+                    <div className="mt-4 grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                      <div className="pixel-box flex flex-col items-center bg-sage/25 p-3 text-center">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                          Original Size
+                        </span>
+                        <PixelPaperStack variant="tall" className="my-1.5" />
+                        <p className="font-pixel text-xl font-bold text-ink">
+                          {formatBytes(result.originalSize)}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col items-center justify-center gap-1">
+                        <ArrowRight
+                          className="h-6 w-6 rotate-90 text-ink sm:rotate-0"
+                          aria-hidden="true"
+                        />
+                        {isSmaller && (
+                          <span className="border-2 border-ink bg-amber-soft px-2 py-0.5 text-[11px] font-bold text-ink">
+                            -{formatBytes(savedBytes)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="pixel-box flex flex-col items-center bg-sage/25 p-3 text-center">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                          Compressed Size
+                        </span>
+                        <PixelPaperStack
+                          variant={isSmaller ? "compact" : "tall"}
+                          className="my-1.5"
+                        />
+                        <p className="font-pixel text-xl font-bold text-ink">
+                          {formatBytes(result.compressedSize)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {!isSmaller && (
+                      <p className="mt-4 border-[3px] border-ink bg-amber-soft/70 px-4 py-2.5 text-center text-xs font-bold text-ink">
+                        This PDF is already tightly packed — Ghostscript output (
+                        {formatBytes(result.compressedSize)}) was not smaller than
+                        your original ({formatBytes(result.originalSize)}). We
+                        recommend keeping your original file.
+                      </p>
+                    )}
+
+                    <div className="mt-5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-4 sm:flex-row">
+                      {isSmaller ? (
+                        <Button
+                          type="button"
+                          variant="default"
+                          size="lg"
+                          onClick={() =>
+                            triggerBlobDownload(
+                              result.blob,
+                              buildCompressedFilename(result.originalName)
+                            )
+                          }
+                          className="w-full font-pixel text-xl sm:w-auto"
+                        >
+                          <Download className="h-5 w-5" aria-hidden="true" />
+                          Download Compressed PDF
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="default"
+                          size="lg"
+                          onClick={() =>
+                            triggerBlobDownload(
+                              selectedFile ?? result.blob,
+                              result.originalName
+                            )
+                          }
+                          className="w-full font-pixel text-xl sm:w-auto"
+                        >
+                          <Download className="h-5 w-5" aria-hidden="true" />
+                          Download Original PDF
+                        </Button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleRemove}
+                        className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-bold text-ink/80 underline-offset-4 hover:text-coral-dark hover:underline"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Compress Another
+                      </button>
+                    </div>
                   </div>
-
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <ArrowRight
-                      className="h-6 w-6 rotate-90 text-ink sm:rotate-0"
-                      aria-hidden="true"
-                    />
-                    <span
-                      className={`border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${
-                        isSmaller
-                          ? "bg-pine text-white"
-                          : "bg-coral/20 text-ink"
-                      }`}
-                    >
-                      {isSmaller
-                        ? `-${formatBytes(savedBytes)}`
-                        : savedLabel}
-                    </span>
-                  </div>
-
-                  <div className="pixel-box flex flex-col items-center bg-cream p-4 text-center">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink/70">
-                      After
-                    </span>
-                    <PixelPaperStack
-                      variant={isSmaller ? "compact" : "tall"}
-                      className="my-2"
-                    />
-                    <p className="font-pixel text-xl font-bold text-ink">
-                      {formatBytes(result.compressedSize)}
-                    </p>
-                  </div>
-                </div>
-
-                {!isSmaller && (
-                  <p className="mt-4 border-[3px] border-ink bg-cream px-4 py-3 text-center text-xs font-bold text-ink sm:text-sm">
-                    This PDF is already tightly packed — Ghostscript output (
-                    {formatBytes(result.compressedSize)}) was not smaller than
-                    your original ({formatBytes(result.originalSize)}). We
-                    recommend keeping your original file.
-                  </p>
-                )}
-
-                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  {isSmaller ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="lg"
-                      onClick={() =>
-                        triggerBlobDownload(
-                          result.blob,
-                          buildCompressedFilename(result.originalName)
-                        )
-                      }
-                      className="font-pixel text-xl"
-                    >
-                      <Download className="h-5 w-5" aria-hidden="true" />
-                      Download Compressed PDF
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="default"
-                      size="lg"
-                      onClick={() =>
-                        triggerBlobDownload(
-                          selectedFile ?? result.blob,
-                          result.originalName
-                        )
-                      }
-                      className="font-pixel text-xl"
-                    >
-                      <Download className="h-5 w-5" aria-hidden="true" />
-                      Download Original PDF
-                    </Button>
-                  )}
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    onClick={handleRemove}
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Compress another
-                  </Button>
                 </div>
               </div>
             );
@@ -356,27 +426,53 @@ export function PdfPressPanel() {
             {!selectedFile ? (
               <div
                 {...getRootProps()}
-                className={`cursor-pointer border-[3px] border-dashed border-ink p-6 text-center transition-colors sm:p-8 ${
+                className={`relative cursor-pointer border-[4px] p-5 text-center transition-colors sm:p-6 shadow-[inset_0_0_0_3px_rgba(18,48,43,0.12)] ${
                   isDragActive
-                    ? "bg-pine/20"
+                    ? "border-amber bg-amber-soft/45"
                     : validationError
-                      ? "bg-coral/15"
-                      : "bg-sage/45 hover:bg-sage/65"
+                      ? "border-coral-dark bg-coral/15"
+                      : "border-ink bg-sage/45 hover:bg-sage/65"
                 }`}
               >
+                {/* Pixel Wooden Press Crate Corner Brackets */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1.5 left-1.5 h-3 w-3 border-t-[3px] border-l-[3px] ${
+                    isDragActive ? "border-amber" : "border-ink"
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1.5 right-1.5 h-3 w-3 border-t-[3px] border-r-[3px] ${
+                    isDragActive ? "border-amber" : "border-ink"
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 border-b-[3px] border-l-[3px] ${
+                    isDragActive ? "border-amber" : "border-ink"
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute bottom-1.5 right-1.5 h-3 w-3 border-b-[3px] border-r-[3px] ${
+                    isDragActive ? "border-amber" : "border-ink"
+                  }`}
+                />
+
                 <input {...getInputProps()} aria-label="Upload PDF file" />
                 <PixelCrate isOpen={isDragActive} />
 
-                <p className="mt-3 font-pixel text-2xl font-bold text-ink">
+                <p className="mt-2 font-pixel text-2xl font-bold text-ink">
                   {isDragActive
-                    ? "Drop it right into the crate!"
+                    ? "Drop it right into the press bed!"
                     : "Drop your PDF into the press crate"}
                 </p>
                 <p className="mt-1 text-xs text-ink/80 sm:text-sm">
                   1 PDF file up to {MAX_FILE_SIZE_MB} MB · Drag &amp; drop or browse
                 </p>
 
-                <div className="mt-4">
+                <div className="mt-3.5">
                   <Button
                     type="button"
                     variant="outline"
@@ -438,7 +534,7 @@ export function PdfPressPanel() {
               </div>
             )}
 
-            <div className="mt-5">
+            <div className="mt-4">
               <p
                 id="compression-level-label"
                 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink"
@@ -448,7 +544,7 @@ export function PdfPressPanel() {
               <div
                 role="radiogroup"
                 aria-labelledby="compression-level-label"
-                className="grid gap-3 sm:grid-cols-3"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
               >
                 {LEVELS.map((lvl) => {
                   const selected = level === lvl.id;
@@ -459,23 +555,48 @@ export function PdfPressPanel() {
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setLevel(lvl.id)}
-                      className={`pixel-btn cursor-pointer px-3.5 py-3 text-left ${
+                      className={`pixel-btn cursor-pointer px-3.5 py-2.5 text-left ${
                         selected
-                          ? "bg-pine text-white"
-                          : "bg-cream text-ink hover:bg-sage/60"
+                          ? lvl.selectedClass
+                          : `bg-cream text-ink ${lvl.accentClass}`
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-pixel text-lg font-bold">
-                          {lvl.label}
-                        </span>
-                        {selected && (
+                        <div className="flex items-center gap-2">
+                          {lvl.icon === "low" && (
+                            <PixelDocStack className="h-5 w-5 shrink-0" />
+                          )}
+                          {lvl.icon === "recommended" && (
+                            <PixelSproutStar className="h-5 w-5 shrink-0" />
+                          )}
+                          {lvl.icon === "high" && (
+                            <PixelSingleSheet className="h-5 w-5 shrink-0" />
+                          )}
+                          <span className="font-pixel text-lg font-bold">
+                            {lvl.label}
+                          </span>
+                        </div>
+                        {selected ? (
                           <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <span
+                            className={`border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                              lvl.id === "recommended"
+                                ? "bg-amber-soft text-ink"
+                                : "bg-sage/60 text-ink"
+                            }`}
+                          >
+                            {lvl.badge}
+                          </span>
                         )}
                       </div>
                       <div
-                        className={`text-xs ${
-                          selected ? "text-cream/90" : "text-ink/75"
+                        className={`mt-1 text-xs ${
+                          selected
+                            ? lvl.id === "recommended"
+                              ? "text-ink/85"
+                              : "text-cream/90"
+                            : "text-ink/75"
                         }`}
                       >
                         {lvl.desc}
@@ -486,7 +607,7 @@ export function PdfPressPanel() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row">
+            <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row">
               <div className="hidden shrink-0 sm:block">
                 <PixelRobotPress />
               </div>

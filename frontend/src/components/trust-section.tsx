@@ -1,4 +1,4 @@
-import { ShieldCheck, Trash2, LockKeyhole } from "lucide-react";
+import { ShieldCheck, Trash2, LockKeyhole, Terminal } from "lucide-react";
 
 const TRUST_ITEMS = [
   {
@@ -49,7 +49,7 @@ export function TrustSection() {
           return (
             <div
               key={item.title}
-              className="pixel-box pixel-studs bg-cream p-5 flex flex-col gap-3"
+              className="pixel-box pixel-studs paper-grain p-5 flex flex-col gap-3"
             >
               <div className="inline-flex h-10 w-10 items-center justify-center border-[3px] border-ink bg-pine text-white shadow-[3px_3px_0_0_#12302B]">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -63,6 +63,42 @@ export function TrustSection() {
             </div>
           );
         })}
+      </div>
+
+      {/* Live Ghostscript Ephemeral Lifecycle Terminal */}
+      <div className="mt-7 border-[3px] border-ink bg-ink text-cream shadow-[6px_6px_0_0_#12302B] rounded-[2px]">
+        <div className="flex items-center justify-between border-b-2 border-pine/40 px-4 py-2 text-xs">
+          <div className="flex items-center gap-2 font-bold text-amber">
+            <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>ephemeral-job-lifecycle.sh</span>
+          </div>
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="inline-block h-2.5 w-2.5 bg-coral" />
+            <span className="inline-block h-2.5 w-2.5 bg-amber" />
+            <span className="inline-block h-2.5 w-2.5 bg-pine" />
+          </div>
+        </div>
+        <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[11px] leading-relaxed text-sage sm:text-xs">
+          <code>
+            <span className="text-amber">$</span> upload{" "}
+            <span className="text-cream/70">-&gt;</span> /uploads/job-uuid.pdf{" "}
+            <span className="text-pine"># verified %PDF- magic bytes</span>
+            {"\n"}
+            <span className="text-amber">$</span> gs -sDEVICE=pdfwrite -dSAFER
+            -dPDFSETTINGS=/ebook -sOutputFile=out.pdf job-uuid.pdf{"\n"}
+            <span className="text-amber">$</span> stream{" "}
+            <span className="text-cream/70">-&gt;</span> 200 OK{" "}
+            <span className="text-pine">
+              # X-Original-Size &amp; X-Compressed-Size
+            </span>
+            {"\n"}
+            <span className="text-amber">$</span> rm -f /uploads/job-uuid.pdf
+            out.pdf{" "}
+            <span className="text-coral">
+              # auto-deleted on stream close, error, or abort
+            </span>
+          </code>
+        </pre>
       </div>
     </section>
   );
