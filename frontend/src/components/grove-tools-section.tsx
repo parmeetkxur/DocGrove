@@ -11,6 +11,7 @@ const UPCOMING_TOOLS = [
   "Split",
   "PDF to JPG",
   "JPG to PDF",
+  "Strip Metadata",
 ] as const;
 
 const STORAGE_KEY = "docgrove-sprout-votes";
