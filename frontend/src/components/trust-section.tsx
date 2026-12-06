@@ -4,7 +4,7 @@ import { PixelBird } from "@/components/pixel-art";
 const PIPELINE_STEPS = [
   { step: "01", label: "UUID Upload", detail: "50 MB cap · .pdf" },
   { step: "02", label: "Magic Bytes", detail: "Checks %PDF-" },
-  { step: "03", label: "PyMuPDF", detail: "DPI-aware · 60s cap" },
+  { step: "03", label: "PyMuPDF + GS", detail: "Lossless · /ebook · /screen" },
   { step: "04", label: "Auto-Delete", detail: "Unlinked on close" },
 ];
 
@@ -12,12 +12,12 @@ const TRUST_ITEMS = [
   {
     icon: ShieldCheck,
     tag: "01 // ENGINE",
-    title: "Real PyMuPDF Engine",
+    title: "Hybrid PyMuPDF + GS",
     description: (
       <>
         Processed by{" "}
         <span className="whitespace-nowrap font-semibold text-[#1E3A2F]">
-          PyMuPDF
+          PyMuPDF + Ghostscript
         </span>{" "}
         with lossless &amp; DPI-aware presets.
       </>

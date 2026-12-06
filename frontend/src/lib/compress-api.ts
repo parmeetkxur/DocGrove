@@ -5,6 +5,8 @@ export interface CompressSuccessResult {
   originalSize: number;
   compressedSize: number;
   originalName: string;
+  engine?: string;
+  alreadyOptimized?: boolean;
 }
 
 export interface ApiErrorPayload {
@@ -65,6 +67,9 @@ export function compressPdfWithProgress(
       if (xhr.status >= 200 && xhr.status < 300 && responseBlob) {
         const origHeader = Number(xhr.getResponseHeader("X-Original-Size"));
         const compHeader = Number(xhr.getResponseHeader("X-Compressed-Size"));
+        const engineHeader = xhr.getResponseHeader("X-Compression-Engine") ?? undefined;
+        const alreadyOptHeader =
+          xhr.getResponseHeader("X-Already-Optimized") === "true";
 
         resolve({
           blob: responseBlob,
@@ -72,6 +77,8 @@ export function compressPdfWithProgress(
           compressedSize:
             Number.isFinite(compHeader) && compHeader > 0 ? compHeader : responseBlob.size,
           originalName: file.name,
+          engine: engineHeader,
+          alreadyOptimized: alreadyOptHeader,
         });
         return;
       }

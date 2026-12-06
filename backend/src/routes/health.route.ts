@@ -26,12 +26,36 @@ async function probePyMuPdf(): Promise<{
   }
 }
 
+async function probeGhostscript(): Promise<{
+  available: boolean;
+  version: string | null;
+}> {
+  const candidates = process.platform === 'win32' ? ['gswin64c', 'gs'] : ['gs'];
+  for (const bin of candidates) {
+    try {
+      const { stdout } = await execFileAsync(bin, ['--version'], {
+        timeout: 2000,
+        windowsHide: true,
+      });
+      const version = stdout.trim() || null;
+      if (version) return { available: true, version };
+    } catch {
+      // Try next binary
+    }
+  }
+  return { available: false, version: null };
+}
+
 router.get('/health', async (_req: Request, res: Response) => {
-  const pymupdf = await probePyMuPdf();
+  const [pymupdf, ghostscript] = await Promise.all([
+    probePyMuPdf(),
+    probeGhostscript(),
+  ]);
   res.status(200).json({
     status: 'ok',
-    engine: 'pymupdf',
+    engine: 'pymupdf+ghostscript',
     pymupdf,
+    ghostscript,
   });
 });
 

@@ -16,7 +16,12 @@ export function createApp() {
   app.use(
     cors({
       origin: env.corsOrigin,
-      exposedHeaders: ['X-Original-Size', 'X-Compressed-Size'],
+      exposedHeaders: [
+        'X-Original-Size',
+        'X-Compressed-Size',
+        'X-Compression-Engine',
+        'X-Already-Optimized',
+      ],
     })
   );
 

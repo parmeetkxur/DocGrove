@@ -5,7 +5,15 @@ import { env } from '../config/env';
 import { AppError } from '../utils/app-error';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
-export type CompressionLevel = 'low' | 'recommended' | 'high';
+export type CompressionLevel =
+  | 'low'
+  | 'light'
+  | 'lossless'
+  | 'recommended'
+  | 'high'
+  | 'extreme';
+
+export type CompressionEngine = 'pymupdf' | 'ghostscript' | 'original';
 
 const COMPRESS_SCRIPT_PATH = path.resolve(
   process.cwd(),
@@ -28,6 +36,8 @@ export interface CompressOptions {
 
 export interface CompressResult {
   compressedSize: number;
+  engine: CompressionEngine;
+  alreadyOptimized: boolean;
 }
 
 export async function compressPdf({
@@ -49,14 +59,15 @@ export async function compressPdf({
   const args = [COMPRESS_SCRIPT_PATH, inputPath, outputPath, level];
 
   try {
-    await new Promise<void>((resolve, reject) => {
+    const stdout = await new Promise<string>((resolve, reject) => {
       let settled = false;
       let timedOut = false;
       let aborted = false;
+      let out = '';
       let stderr = '';
 
       const child = spawn(env.pythonBinary, args, {
-        stdio: ['ignore', 'ignore', 'pipe'],
+        stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });
 
@@ -66,7 +77,7 @@ export async function compressPdf({
         clearTimeout(timer);
         signal?.removeEventListener('abort', onAbort);
         if (err) reject(err);
-        else resolve();
+        else resolve(out);
       };
 
       const onAbort = () => {
@@ -92,6 +103,12 @@ export async function compressPdf({
           )
         );
       }, env.compressionTimeoutMs);
+
+      child.stdout.on('data', (chunk: Buffer) => {
+        if (out.length < 4096) {
+          out += chunk.toString('utf8');
+        }
+      });
 
       child.stderr.on('data', (chunk: Buffer) => {
         if (stderr.length < 4096) {
@@ -181,7 +198,30 @@ export async function compressPdf({
       );
     }
 
-    return { compressedSize: stat.size };
+    let engine: CompressionEngine = 'pymupdf';
+    let alreadyOptimized = false;
+    try {
+      const parsed = JSON.parse(stdout.trim()) as {
+        engine?: CompressionEngine;
+        already_optimized?: boolean;
+      };
+      if (
+        parsed.engine === 'pymupdf' ||
+        parsed.engine === 'ghostscript' ||
+        parsed.engine === 'original'
+      ) {
+        engine = parsed.engine;
+      }
+      alreadyOptimized = Boolean(parsed.already_optimized);
+    } catch {
+      // Keep default metadata if stdout parsing fails
+    }
+
+    return {
+      compressedSize: stat.size,
+      engine,
+      alreadyOptimized,
+    };
   } finally {
     activeJobs = Math.max(0, activeJobs - 1);
   }

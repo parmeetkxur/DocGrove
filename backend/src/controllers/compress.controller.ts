@@ -10,7 +10,14 @@ import { AppError } from '../utils/app-error';
 import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
-const VALID_LEVELS = new Set<CompressionLevel>(['low', 'recommended', 'high']);
+const VALID_LEVELS = new Set<CompressionLevel>([
+  'low',
+  'light',
+  'lossless',
+  'recommended',
+  'high',
+  'extreme',
+]);
 
 export async function compressController(
   req: Request,
@@ -61,7 +68,7 @@ export async function compressController(
       );
     }
 
-    const { compressedSize } = await compressPdf({
+    const { compressedSize, engine, alreadyOptimized } = await compressPdf({
       inputPath,
       outputPath,
       level,
@@ -78,6 +85,8 @@ export async function compressController(
     res.setHeader('Content-Disposition', 'attachment; filename="compressed.pdf"');
     res.setHeader('X-Original-Size', String(req.file.size));
     res.setHeader('X-Compressed-Size', String(compressedSize));
+    res.setHeader('X-Compression-Engine', engine);
+    res.setHeader('X-Already-Optimized', String(alreadyOptimized));
 
     const stream = fs.createReadStream(outputPath);
     stream.on('error', async () => {

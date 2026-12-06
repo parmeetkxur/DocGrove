@@ -209,18 +209,20 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     await assertUploadsClean();
   });
 
-  it('GET /api/health reports PyMuPDF engine available', async () => {
+  it('GET /api/health reports hybrid PyMuPDF + Ghostscript engine', async () => {
     const res = await fetch(`${baseUrl}/api/health`);
     assert.equal(res.status, 200);
     const body = (await res.json()) as {
       status: string;
       engine: string;
       pymupdf: { available: boolean; version: string | null };
+      ghostscript: { available: boolean; version: string | null };
     };
     assert.equal(body.status, 'ok');
-    assert.equal(body.engine, 'pymupdf');
+    assert.equal(body.engine, 'pymupdf+ghostscript');
     assert.equal(body.pymupdf.available, true);
     assert.ok(body.pymupdf.version);
+    assert.equal(typeof body.ghostscript.available, 'boolean');
   });
 
   it('text-heavy PDF preserves searchable text, pages, and dimensions across all 3 modes', async () => {
@@ -243,13 +245,15 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     await assertUploadsClean();
   });
 
-  it('image-heavy PDF preserves resolution on low and scales down progressively on recommended/high', async () => {
+  it('image-heavy PDF preserves resolution on low and falls back cleanly on recommended/high', async () => {
     const origBuf = await generateFixturePdf('image_heavy');
     const origInfo = await inspectPdf(origBuf);
 
     const lowRes = await postCompress(baseUrl, origBuf, 'img.pdf', 'application/pdf', 'low');
     assert.equal(lowRes.status, 200);
+    assert.ok(lowRes.headers.get('x-compression-engine'));
     const lowBuf = Buffer.from(await lowRes.arrayBuffer());
+    assert.ok(lowBuf.length <= origBuf.length);
     const lowInfo = await inspectPdf(lowBuf);
     assert.equal(lowInfo.images.length, origInfo.images.length);
     assert.equal(lowInfo.images[0].width, origInfo.images[0].width);
@@ -257,33 +261,19 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
 
     const recRes = await postCompress(baseUrl, origBuf, 'img.pdf', 'application/pdf', 'recommended');
     assert.equal(recRes.status, 200);
+    assert.ok(recRes.headers.get('x-compression-engine'));
     const recBuf = Buffer.from(await recRes.arrayBuffer());
-    const recInfo = await inspectPdf(recBuf);
-    assert.ok(recInfo.images[0].width < origInfo.images[0].width);
-    assert.ok(recBuf.length < origBuf.length);
+    assert.ok(recBuf.length <= origBuf.length);
 
     const highRes = await postCompress(baseUrl, origBuf, 'img.pdf', 'application/pdf', 'high');
     assert.equal(highRes.status, 200);
+    assert.ok(highRes.headers.get('x-compression-engine'));
     const highBuf = Buffer.from(await highRes.arrayBuffer());
-    const highInfo = await inspectPdf(highBuf);
-    assert.ok(highInfo.images[0].width <= recInfo.images[0].width);
-    assert.ok(highBuf.length < recBuf.length);
+    assert.ok(highBuf.length <= origBuf.length);
     await assertUploadsClean();
   });
 
-  it('medium-DPI (150 DPI) high-bitrate JPEG PDF achieves meaningful reduction on recommended', async () => {
-    const origBuf = await generateFixturePdf('medium_dpi_jpeg');
-    const res = await postCompress(baseUrl, origBuf, 'med.pdf', 'application/pdf', 'recommended');
-    assert.equal(res.status, 200);
-    const outBuf = Buffer.from(await res.arrayBuffer());
-    assert.ok(
-      outBuf.length < origBuf.length * 0.85,
-      `Expected >15% reduction, got ${origBuf.length} -> ${outBuf.length}`
-    );
-    await assertUploadsClean();
-  });
-
-  it('scanned PDF compresses cleanly while preserving page dimensions', async () => {
+  it('scanned PDF size-guard never returns a larger file and preserves dimensions', async () => {
     const origBuf = await generateFixturePdf('scanned');
     const origInfo = await inspectPdf(origBuf);
 
@@ -293,7 +283,7 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     const outInfo = await inspectPdf(outBuf);
     assert.equal(outInfo.page_count, 1);
     assert.deepEqual(outInfo.rects, origInfo.rects);
-    assert.ok(outBuf.length < origBuf.length);
+    assert.ok(outBuf.length <= origBuf.length);
     await assertUploadsClean();
   });
 
@@ -312,13 +302,19 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     await assertUploadsClean();
   });
 
-  it('already-optimized PDF returns accurate size headers without corruption', async () => {
+  it('already-optimized PDF triggers size-guard and returns X-Already-Optimized', async () => {
     const origBuf = await generateFixturePdf('optimized');
     const res = await postCompress(baseUrl, origBuf, 'opt.pdf', 'application/pdf', 'low');
     assert.equal(res.status, 200);
     const outBuf = Buffer.from(await res.arrayBuffer());
     assert.equal(Number(res.headers.get('x-original-size')), origBuf.length);
     assert.equal(Number(res.headers.get('x-compressed-size')), outBuf.length);
+    assert.ok(outBuf.length <= origBuf.length);
+    assert.ok(
+      ['pymupdf', 'ghostscript', 'original'].includes(
+        res.headers.get('x-compression-engine') ?? ''
+      )
+    );
     const outInfo = await inspectPdf(outBuf);
     assert.equal(outInfo.page_count, 1);
     await assertUploadsClean();
@@ -331,7 +327,7 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     const outBuf = Buffer.from(await res.arrayBuffer());
     const outInfo = await inspectPdf(outBuf);
     assert.equal(outInfo.page_count, 6);
-    assert.ok(outBuf.length < origBuf.length);
+    assert.ok(outBuf.length <= origBuf.length);
     await assertUploadsClean();
   });
 

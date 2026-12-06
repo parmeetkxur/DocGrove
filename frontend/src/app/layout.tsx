@@ -17,7 +17,7 @@ const spaceMono = Space_Mono({
 export const metadata: Metadata = {
   title: "DocGrove — Compress PDF Files Without the Hassle",
   description:
-    "Smaller PDFs today. More document tools coming soon. Real PyMuPDF PDF compression with automatic temporary file deletion.",
+    "Smaller PDFs today. More document tools coming soon. Real PyMuPDF + Ghostscript PDF compression with automatic temporary file deletion.",
 };
 
 export default function RootLayout({

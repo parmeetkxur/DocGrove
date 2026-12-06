@@ -1,69 +1,36 @@
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 import pymupdf
 
 
-def build_save_options(level: str, page_count: int) -> dict:
-    # For large multi-page/image PDFs or lossy modes, skip expensive content-stream
-    # cleaning and full stream byte-deduplication to stay fast on low-CPU hosts.
-    use_heavy_dedup = level == "low" and page_count <= 30
-    return {
-        "garbage": 4 if use_heavy_dedup else 3,
-        "clean": use_heavy_dedup,
-        "deflate": True,
-        "deflate_images": level == "low",
-        "deflate_fonts": True,
-        "use_objstms": True,
-    }
+GS_PRESETS = {
+    "recommended": "/ebook",
+    "high": "/screen",
+    "extreme": "/screen",
+}
 
 
-def recompress_images_in_place(
-    doc: pymupdf.Document, quality: int, max_dim: int
-) -> int:
-    """Fallback pass for PDFs whose images sit below rewrite_images' DPI threshold."""
-    replaced = 0
-    seen_xrefs: set[int] = set()
+def find_gs_binary() -> str | None:
+    if shutil.which("gs"):
+        return "gs"
+    if sys.platform == "win32" and shutil.which("gswin64c"):
+        return "gswin64c"
+    return None
 
-    for page in doc:
-        for img_info in page.get_images(full=True):
-            xref = img_info[0]
-            smask = img_info[1]
-            if xref in seen_xrefs or smask > 0:
-                continue
-            seen_xrefs.add(xref)
 
-            try:
-                base = doc.extract_image(xref)
-                orig_bytes = base.get("image")
-                if not orig_bytes:
-                    continue
-
-                pix = pymupdf.Pixmap(doc, xref)
-                try:
-                    if pix.alpha:
-                        continue
-                    if pix.colorspace is None or pix.colorspace.n not in (1, 3):
-                        pix_converted = pymupdf.Pixmap(pymupdf.csRGB, pix)
-                        pix.close() if hasattr(pix, "close") else None
-                        pix = pix_converted
-
-                    if max(pix.width, pix.height) > max_dim:
-                        scale = max_dim / max(pix.width, pix.height)
-                        new_w = max(1, int(pix.width * scale))
-                        new_h = max(1, int(pix.height * scale))
-                        pix = pymupdf.Pixmap(pix, new_w, new_h, None)
-
-                    jpeg_bytes = pix.tobytes("jpeg", jpg_quality=quality)
-                    if len(jpeg_bytes) < len(orig_bytes):
-                        page.replace_image(xref, stream=jpeg_bytes)
-                        replaced += 1
-                finally:
-                    pix = None
-            except Exception:
-                continue
-
-    return replaced
+def is_valid_pdf(file_path: str) -> bool:
+    try:
+        if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
+            return False
+        with open(file_path, "rb") as f:
+            return f.read(5) == b"%PDF-"
+    except OSError:
+        return False
 
 
 def fail(code: str, message: str, exit_code: int) -> None:
@@ -72,7 +39,8 @@ def fail(code: str, message: str, exit_code: int) -> None:
 
 
 def compress_pdf(input_path: str, output_path: str, level: str) -> None:
-    if level not in ("low", "recommended", "high"):
+    normalized = level.lower().strip()
+    if normalized not in ("low", "light", "lossless", "recommended", "high", "extreme"):
         fail("INVALID_LEVEL", f"Unsupported compression level: {level}", 4)
 
     if Path(input_path).resolve() == Path(output_path).resolve():
@@ -90,6 +58,10 @@ def compress_pdf(input_path: str, output_path: str, level: str) -> None:
             )
         fail("CORRUPTED_PDF", f"Unable to open PDF: {exc}", 3)
 
+    temp_dir = tempfile.mkdtemp(prefix="docgrove-hybrid-")
+    pymupdf_out = os.path.join(temp_dir, "pymupdf.pdf")
+    gs_out = os.path.join(temp_dir, "ghostscript.pdf")
+
     try:
         if doc.needs_pass:
             fail(
@@ -101,52 +73,75 @@ def compress_pdf(input_path: str, output_path: str, level: str) -> None:
         if doc.page_count <= 0:
             fail("CORRUPTED_PDF", "PDF contains no pages.", 3)
 
+        # Step 1: PyMuPDF lossless structural cleanup & metadata stripping
+        doc.set_metadata({})
+        try:
+            doc.del_xml_metadata()
+        except Exception:
+            pass
+
+        doc.save(pymupdf_out, garbage=4, deflate=True, clean=True)
+        doc.close()
+        doc = None
+
+        candidates: list[tuple[str, str, int]] = []
         orig_size = os.path.getsize(input_path)
-        save_opts = build_save_options(level, doc.page_count)
+        candidates.append(("original", input_path, orig_size))
 
-        if level == "low":
-            # Lossless: preserve all original images & resolution; optimize structure & streams only.
-            doc.save(output_path, **save_opts)
-            return
+        if is_valid_pdf(pymupdf_out):
+            candidates.append(("pymupdf", pymupdf_out, os.path.getsize(pymupdf_out)))
 
-        if level == "recommended":
-            # Balanced: downsample images > 160 DPI to 150 DPI at JPEG quality 86.
-            doc.rewrite_images(
-                dpi_threshold=160,
-                dpi_target=150,
-                quality=86,
-                lossy=True,
-                lossless=True,
-                bitonal=False,
-                color=True,
-                gray=True,
+        # Step 2: Ghostscript for recommended / high / extreme
+        gs_preset = GS_PRESETS.get(normalized)
+        if gs_preset and is_valid_pdf(pymupdf_out):
+            gs_bin = find_gs_binary()
+            if gs_bin:
+                gs_cmd = [
+                    gs_bin,
+                    "-sDEVICE=pdfwrite",
+                    "-dCompatibilityLevel=1.4",
+                    f"-dPDFSETTINGS={gs_preset}",
+                    "-dNOPAUSE",
+                    "-dQUIET",
+                    "-dBATCH",
+                    "-dSAFER",
+                    "-dDetectDuplicateImages=true",
+                    "-dCompressFonts=true",
+                    "-dSubsetFonts=true",
+                    f"-sOutputFile={gs_out}",
+                    pymupdf_out,
+                ]
+                try:
+                    proc = subprocess.run(
+                        gs_cmd,
+                        timeout=60,
+                        capture_output=True,
+                        check=False,
+                    )
+                    if proc.returncode == 0 and is_valid_pdf(gs_out):
+                        candidates.append(
+                            ("ghostscript", gs_out, os.path.getsize(gs_out))
+                        )
+                except (subprocess.TimeoutExpired, OSError):
+                    # Safely fall back to PyMuPDF output
+                    pass
+
+        # Step 3: Size-Guard Check — pick strictly smallest
+        best_engine, best_path, best_size = min(candidates, key=lambda item: item[2])
+        already_optimized = best_engine == "original"
+
+        shutil.copyfile(best_path, output_path)
+        sys.stdout.write(
+            json.dumps(
+                {
+                    "engine": best_engine,
+                    "already_optimized": already_optimized,
+                    "original_size": orig_size,
+                    "compressed_size": best_size,
+                }
             )
-            doc.save(output_path, **save_opts)
-
-            if os.path.getsize(output_path) >= orig_size * 0.92:
-                replaced = recompress_images_in_place(doc, quality=85, max_dim=1600)
-                if replaced > 0:
-                    doc.save(output_path, **save_opts)
-            return
-
-        if level == "high":
-            # Aggressive: downsample images > 115 DPI to 105 DPI at JPEG quality 68.
-            doc.rewrite_images(
-                dpi_threshold=115,
-                dpi_target=105,
-                quality=68,
-                lossy=True,
-                lossless=True,
-                bitonal=True,
-                color=True,
-                gray=True,
-            )
-            doc.save(output_path, **save_opts)
-
-            if os.path.getsize(output_path) >= orig_size * 0.92:
-                replaced = recompress_images_in_place(doc, quality=68, max_dim=1200)
-                if replaced > 0:
-                    doc.save(output_path, **save_opts)
+            + "\n"
+        )
     except SystemExit:
         raise
     except Exception as exc:
@@ -159,7 +154,9 @@ def compress_pdf(input_path: str, output_path: str, level: str) -> None:
             )
         fail("CORRUPTED_PDF", f"Failed to process PDF: {exc}", 3)
     finally:
-        doc.close()
+        if doc is not None:
+            doc.close()
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

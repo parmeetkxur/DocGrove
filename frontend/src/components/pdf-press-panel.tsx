@@ -309,7 +309,7 @@ export function PdfPressPanel() {
                 ? "Tossing PDF into the crate..."
                 : status === "uploading"
                   ? `Uploading to the press... ${uploadProgress}%`
-                  : "Juggling & compressing with PyMuPDF..."}
+                  : "Compressing with PyMuPDF + Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {selectedFile?.name} ({formatBytes(selectedFile?.size ?? 0)})
@@ -366,7 +366,15 @@ export function PdfPressPanel() {
           </div>
         ) : status === "success" && result ? (
           (() => {
-            const isSmaller = result.compressedSize < result.originalSize;
+            const isSmaller =
+              !result.alreadyOptimized &&
+              result.compressedSize < result.originalSize;
+            const engineLabel =
+              result.engine === "ghostscript"
+                ? "Ghostscript"
+                : result.engine === "pymupdf"
+                  ? "PyMuPDF"
+                  : "Optimization engine";
             const savedBytes = Math.max(
               0,
               result.originalSize - result.compressedSize
@@ -458,8 +466,8 @@ export function PdfPressPanel() {
 
                     {!isSmaller && (
                       <p className="mt-2 border-[3px] border-ink bg-amber-soft/70 px-3 py-1.5 text-center text-[11px] font-bold text-ink">
-                        This PDF is already tightly packed — PyMuPDF output (
-                        {formatBytes(result.compressedSize)}) was not smaller than
+                        This PDF is already tightly packed — {engineLabel} output (
+                        {formatBytes(result.compressedSize)}) could not shrink
                         your original ({formatBytes(result.originalSize)}). We
                         recommend keeping your original file.
                       </p>
