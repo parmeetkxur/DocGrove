@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 import pymupdf
@@ -15,6 +16,54 @@ def build_save_options(level: str, page_count: int) -> dict:
         "deflate_fonts": True,
         "use_objstms": True,
     }
+
+
+def recompress_images_in_place(
+    doc: pymupdf.Document, quality: int, max_dim: int
+) -> int:
+    """Fallback pass for PDFs whose images sit below rewrite_images' DPI threshold."""
+    replaced = 0
+    seen_xrefs: set[int] = set()
+
+    for page in doc:
+        for img_info in page.get_images(full=True):
+            xref = img_info[0]
+            smask = img_info[1]
+            if xref in seen_xrefs or smask > 0:
+                continue
+            seen_xrefs.add(xref)
+
+            try:
+                base = doc.extract_image(xref)
+                orig_bytes = base.get("image")
+                if not orig_bytes:
+                    continue
+
+                pix = pymupdf.Pixmap(doc, xref)
+                try:
+                    if pix.alpha:
+                        continue
+                    if pix.colorspace is None or pix.colorspace.n not in (1, 3):
+                        pix_converted = pymupdf.Pixmap(pymupdf.csRGB, pix)
+                        pix.close() if hasattr(pix, "close") else None
+                        pix = pix_converted
+
+                    if max(pix.width, pix.height) > max_dim:
+                        scale = max_dim / max(pix.width, pix.height)
+                        new_w = max(1, int(pix.width * scale))
+                        new_h = max(1, int(pix.height * scale))
+                        pix = pymupdf.Pixmap(pix, new_w, new_h, None)
+
+                    jpeg_bytes = pix.tobytes("jpeg", jpg_quality=quality)
+                    if len(jpeg_bytes) < len(orig_bytes):
+                        page.replace_image(xref, stream=jpeg_bytes)
+                        replaced += 1
+                finally:
+                    pix = None
+            except Exception:
+                continue
+
+    return replaced
 
 
 def fail(code: str, message: str, exit_code: int) -> None:
@@ -52,35 +101,52 @@ def compress_pdf(input_path: str, output_path: str, level: str) -> None:
         if doc.page_count <= 0:
             fail("CORRUPTED_PDF", "PDF contains no pages.", 3)
 
+        orig_size = os.path.getsize(input_path)
+        save_opts = build_save_options(level, doc.page_count)
+
         if level == "low":
             # Lossless: preserve all original images & resolution; optimize structure & streams only.
-            pass
-        elif level == "recommended":
-            # Balanced: downsample images > 200 DPI to 175 DPI at JPEG quality 87.
+            doc.save(output_path, **save_opts)
+            return
+
+        if level == "recommended":
+            # Balanced: downsample images > 160 DPI to 150 DPI at JPEG quality 86.
             doc.rewrite_images(
-                dpi_threshold=200,
-                dpi_target=175,
-                quality=87,
+                dpi_threshold=160,
+                dpi_target=150,
+                quality=86,
                 lossy=True,
                 lossless=True,
                 bitonal=False,
                 color=True,
                 gray=True,
             )
-        elif level == "high":
-            # Aggressive: downsample images > 120 DPI to 110 DPI at JPEG quality 70.
+            doc.save(output_path, **save_opts)
+
+            if os.path.getsize(output_path) >= orig_size * 0.92:
+                replaced = recompress_images_in_place(doc, quality=85, max_dim=1600)
+                if replaced > 0:
+                    doc.save(output_path, **save_opts)
+            return
+
+        if level == "high":
+            # Aggressive: downsample images > 115 DPI to 105 DPI at JPEG quality 68.
             doc.rewrite_images(
-                dpi_threshold=120,
-                dpi_target=110,
-                quality=70,
+                dpi_threshold=115,
+                dpi_target=105,
+                quality=68,
                 lossy=True,
                 lossless=True,
                 bitonal=True,
                 color=True,
                 gray=True,
             )
+            doc.save(output_path, **save_opts)
 
-        doc.save(output_path, **build_save_options(level, doc.page_count))
+            if os.path.getsize(output_path) >= orig_size * 0.92:
+                replaced = recompress_images_in_place(doc, quality=68, max_dim=1200)
+                if replaced > 0:
+                    doc.save(output_path, **save_opts)
     except SystemExit:
         raise
     except Exception as exc:

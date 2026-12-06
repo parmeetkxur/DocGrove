@@ -101,12 +101,20 @@ if kind == "text":
 
 elif kind == "image_heavy":
     page = doc.new_page(width=612, height=792)
-    # 1200x1200 color gradient image placed at 3x3 inches => 400 DPI (> 200 DPI threshold)
+    # 1200x1200 color gradient image placed at 3x3 inches => 400 DPI (> 160 DPI threshold)
     pix_color = make_png_pixmap(1200, 1200, lambda x, y, w, h: ((x * 255) // w, (y * 255) // h, ((x + y) * 127) // (w + h)), 3)
     page.insert_image(pymupdf.Rect(50, 50, 266, 266), pixmap=pix_color)
     # 900x900 grayscale image placed at 2.5x2.5 inches => 360 DPI
     pix_gray = make_png_pixmap(900, 900, lambda x, y, w, h: (((x * 7 + y * 13) % 256),), 1)
     page.insert_image(pymupdf.Rect(300, 50, 480, 230), pixmap=pix_gray)
+    doc.save(out_path)
+
+elif kind == "medium_dpi_jpeg":
+    page = doc.new_page(width=612, height=792)
+    # 600x600 high-quality JPEG placed at 4x4 inches => 150 DPI (below 160 threshold)
+    pix = make_png_pixmap(600, 600, lambda x, y, w, h: ((x * 255) // w, (y * 255) // h, ((x * 3 + y * 5) % 256)), 3)
+    jpg_bytes = pix.tobytes("jpeg", jpg_quality=98)
+    page.insert_image(pymupdf.Rect(50, 50, 338, 338), stream=jpg_bytes)
     doc.save(out_path)
 
 elif kind == "scanned":
@@ -260,6 +268,18 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     const highInfo = await inspectPdf(highBuf);
     assert.ok(highInfo.images[0].width <= recInfo.images[0].width);
     assert.ok(highBuf.length < recBuf.length);
+    await assertUploadsClean();
+  });
+
+  it('medium-DPI (150 DPI) high-bitrate JPEG PDF achieves meaningful reduction on recommended', async () => {
+    const origBuf = await generateFixturePdf('medium_dpi_jpeg');
+    const res = await postCompress(baseUrl, origBuf, 'med.pdf', 'application/pdf', 'recommended');
+    assert.equal(res.status, 200);
+    const outBuf = Buffer.from(await res.arrayBuffer());
+    assert.ok(
+      outBuf.length < origBuf.length * 0.85,
+      `Expected >15% reduction, got ${origBuf.length} -> ${outBuf.length}`
+    );
     await assertUploadsClean();
   });
 
