@@ -3,19 +3,26 @@ import multer from 'multer';
 import { env } from '../config/env';
 import { AppError } from '../utils/app-error';
 import { UPLOADS_DIR } from '../utils/file-cleanup';
-import { isPdfExtension, isPdfMime } from '../utils/file-validation';
+import {
+  isDocxExtension,
+  isDocxMime,
+  isPdfExtension,
+  isPdfMime,
+} from '../utils/file-validation';
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, UPLOADS_DIR);
-  },
-  filename: (_req, _file, cb) => {
-    cb(null, `${crypto.randomUUID()}.pdf`);
-  },
-});
+function makeStorage(ext: string) {
+  return multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, UPLOADS_DIR);
+    },
+    filename: (_req, _file, cb) => {
+      cb(null, `${crypto.randomUUID()}.${ext}`);
+    },
+  });
+}
 
 export const uploadPdf = multer({
-  storage,
+  storage: makeStorage('pdf'),
   limits: {
     fileSize: env.maxFileSizeMb * 1024 * 1024,
     files: 1,
@@ -31,6 +38,31 @@ export const uploadPdf = multer({
           400,
           'INVALID_MIME_TYPE',
           'File must have application/pdf MIME type.'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+}).single('file');
+
+export const uploadDocx = multer({
+  storage: makeStorage('docx'),
+  limits: {
+    fileSize: env.maxFileSizeMb * 1024 * 1024,
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!isDocxExtension(file.originalname)) {
+      cb(new AppError(400, 'INVALID_EXTENSION', 'Only .docx files are allowed.'));
+      return;
+    }
+    if (!isDocxMime(file.mimetype)) {
+      cb(
+        new AppError(
+          400,
+          'INVALID_MIME_TYPE',
+          'File must be a valid Word (.docx) document.'
         )
       );
       return;

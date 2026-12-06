@@ -28,3 +28,27 @@ export function validatePdfFile(file: File): string | null {
   }
   return null;
 }
+
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+export function validateDocxFile(file: File): string | null {
+  const lowerName = file.name.toLowerCase();
+  if (!lowerName.endsWith(".docx")) {
+    return `"${file.name}" is not a .docx file. Please choose a Word (.docx) document.`;
+  }
+  if (
+    file.type &&
+    file.type !== DOCX_MIME &&
+    file.type !== "application/octet-stream"
+  ) {
+    return `"${file.name}" has an unsupported file type (${file.type}). Only .docx files are allowed.`;
+  }
+  if (file.size === 0) {
+    return `"${file.name}" is empty (0 bytes). Please choose a valid Word document.`;
+  }
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return `"${file.name}" is ${formatBytes(file.size)}, which exceeds the ${MAX_FILE_SIZE_MB} MB limit.`;
+  }
+  return null;
+}

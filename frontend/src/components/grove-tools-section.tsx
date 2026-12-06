@@ -8,10 +8,10 @@ import { ActiveTool, useActiveTool } from "@/components/tool-context";
 const AVAILABLE_TOOLS: ReadonlyArray<{ id: ActiveTool; title: string }> = [
   { id: "compress", title: "Compress PDF" },
   { id: "pdf-to-word", title: "PDF to Word" },
+  { id: "word-to-pdf", title: "Word to PDF" },
 ];
 
 const UPCOMING_TOOLS = [
-  "Word to PDF",
   "Merge",
   "Split",
   "PDF to JPG",

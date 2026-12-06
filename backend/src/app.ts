@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/error-handler';
 import compressRouter from './routes/compress.route';
 import healthRouter from './routes/health.route';
 import pdfToWordRouter from './routes/pdf-to-word.route';
+import wordToPdfRouter from './routes/word-to-pdf.route';
 
 export function createApp() {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api', healthRouter);
   app.use('/api', compressRouter);
   app.use('/api', pdfToWordRouter);
+  app.use('/api', wordToPdfRouter);
 
   app.use(errorHandler);
 

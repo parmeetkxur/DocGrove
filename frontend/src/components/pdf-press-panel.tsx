@@ -23,14 +23,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { useCompressPdf } from "@/hooks/use-compress-pdf";
 import { usePdfToWord } from "@/hooks/use-pdf-to-word";
+import { useWordToPdf } from "@/hooks/use-word-to-pdf";
 import { buildCompressedFilename } from "@/lib/compress-api";
 import { buildWordFilename } from "@/lib/pdf-to-word-api";
-import { useActiveTool } from "@/components/tool-context";
+import { buildConvertedPdfFilename } from "@/lib/word-to-pdf-api";
+import { ActiveTool, useActiveTool } from "@/components/tool-context";
 import {
   CompressionLevel,
   MAX_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_MB,
   formatBytes,
+  validateDocxFile,
   validatePdfFile,
 } from "@/lib/format";
 
@@ -91,7 +94,7 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 }
 
 type CrateMode = "idle" | "open" | "intake" | "juggle" | "eject";
-type CrateVariant = "compress" | "pdf-to-word";
+type CrateVariant = ActiveTool;
 
 function PixelCrate({
   mode = "idle",
@@ -106,7 +109,9 @@ function PixelCrate({
   const height = size === "lg" ? 110 : size === "sm" ? 70 : 90;
   const isOpen = mode === "open";
   const showFlyingDoc = mode === "intake" || mode === "eject";
-  const isWordEject = variant === "pdf-to-word" && mode === "eject";
+  const isBlueDoc =
+    (variant === "pdf-to-word" && mode === "eject") ||
+    (variant === "word-to-pdf" && mode === "intake");
 
   const lidClass =
     mode === "intake"
@@ -123,9 +128,9 @@ function PixelCrate({
       style={{ width, height }}
     >
       {/* Tool badge during juggling for non-compress tools */}
-      {mode === "juggle" && variant === "pdf-to-word" && (
+      {mode === "juggle" && variant !== "compress" && (
         <span className="pointer-events-none absolute -top-2 z-20 border-2 border-ink bg-amber-soft px-2 py-0.5 font-mono text-[10px] font-bold text-ink shadow-[2px_2px_0_0_#12302B]">
-          PDF → DOCX
+          {variant === "pdf-to-word" ? "PDF → DOCX" : "DOCX → PDF"}
         </span>
       )}
 
@@ -155,7 +160,7 @@ function PixelCrate({
               y="4"
               width="6"
               height="1"
-              fill={isWordEject ? "#2B579A" : "#C0403B"}
+              fill={isBlueDoc ? "#2B579A" : "#C0403B"}
             />
             <rect x="3" y="6" width="6" height="1" fill="#12302B" />
             <rect x="3" y="8" width="5" height="1" fill="#12302B" />
@@ -164,7 +169,7 @@ function PixelCrate({
               y="10"
               width="4"
               height="1"
-              fill={isWordEject ? "#2B579A" : "#5F8F76"}
+              fill={isBlueDoc ? "#2B579A" : "#5F8F76"}
             />
           </svg>
         </div>
@@ -232,9 +237,11 @@ export function PdfPressPanel() {
 function PdfPressPanelInner({
   activeTool,
 }: {
-  activeTool: "compress" | "pdf-to-word";
+  activeTool: ActiveTool;
 }) {
-  const isWordTool = activeTool === "pdf-to-word";
+  const isPdfToWord = activeTool === "pdf-to-word";
+  const isWordToPdf = activeTool === "word-to-pdf";
+  const isConverterTool = isPdfToWord || isWordToPdf;
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [level, setLevel] = useState<CompressionLevel>("recommended");
@@ -242,20 +249,22 @@ function PdfPressPanelInner({
   const [intakeDone, setIntakeDone] = useState(false);
 
   const compressHook = useCompressPdf();
-  const wordHook = usePdfToWord();
+  const pdfToWordHook = usePdfToWord();
+  const wordToPdfHook = useWordToPdf();
 
-  const status = isWordTool ? wordHook.status : compressHook.status;
-  const uploadProgress = isWordTool
-    ? wordHook.uploadProgress
-    : compressHook.uploadProgress;
-  const isServerWaking = isWordTool
-    ? wordHook.isServerWaking
-    : compressHook.isServerWaking;
-  const errorMessage = isWordTool
-    ? wordHook.errorMessage
-    : compressHook.errorMessage;
+  const activeHook = isPdfToWord
+    ? pdfToWordHook
+    : isWordToPdf
+      ? wordToPdfHook
+      : compressHook;
+
+  const status = activeHook.status;
+  const uploadProgress = activeHook.uploadProgress;
+  const isServerWaking = activeHook.isServerWaking;
+  const errorMessage = activeHook.errorMessage;
   const result = compressHook.result;
-  const wordResult = wordHook.result;
+  const wordResult = pdfToWordHook.result;
+  const convertedPdfResult = wordToPdfHook.result;
 
   const isBusy = status === "uploading" || status === "processing";
 
@@ -263,8 +272,9 @@ function PdfPressPanelInner({
     setSelectedFile(null);
     setValidationError(null);
     compressHook.reset();
-    wordHook.reset();
-  }, [compressHook, wordHook]);
+    pdfToWordHook.reset();
+    wordToPdfHook.reset();
+  }, [compressHook, pdfToWordHook, wordToPdfHook]);
 
   useEffect(() => {
     if (!isBusy) return;
@@ -274,11 +284,17 @@ function PdfPressPanelInner({
     return () => clearTimeout(timer);
   }, [isBusy]);
 
+  const validateSelectedFile = useCallback(
+    (file: File) => (isWordToPdf ? validateDocxFile(file) : validatePdfFile(file)),
+    [isWordToPdf]
+  );
+
   const onDrop = useCallback(
     (acceptedFiles: File[], rejections: FileRejection[]) => {
       setValidationError(null);
       compressHook.reset();
-      wordHook.reset();
+      pdfToWordHook.reset();
+      wordToPdfHook.reset();
 
       if (rejections.length > 0) {
         const first = rejections[0];
@@ -286,14 +302,20 @@ function PdfPressPanelInner({
           rejections.length > 1 ||
           first.errors.some((e) => e.code === "too-many-files")
         ) {
-          setValidationError("Please upload one PDF file at a time.");
+          setValidationError(
+            isWordToPdf
+              ? "Please upload one .docx file at a time."
+              : "Please upload one PDF file at a time."
+          );
           return;
         }
-        const err = validatePdfFile(first.file);
+        const err = validateSelectedFile(first.file);
         setValidationError(
           err ||
             first.errors[0]?.message ||
-            "Unsupported file. Please choose a PDF up to 50 MB."
+            (isWordToPdf
+              ? "Unsupported file. Please choose a .docx up to 50 MB."
+              : "Unsupported file. Please choose a PDF up to 50 MB.")
         );
         return;
       }
@@ -301,7 +323,7 @@ function PdfPressPanelInner({
       if (acceptedFiles.length === 0) return;
 
       const file = acceptedFiles[0];
-      const err = validatePdfFile(file);
+      const err = validateSelectedFile(file);
       if (err) {
         setValidationError(err);
         setSelectedFile(null);
@@ -310,12 +332,17 @@ function PdfPressPanelInner({
 
       setSelectedFile(file);
     },
-    [compressHook, wordHook]
+    [compressHook, isWordToPdf, pdfToWordHook, validateSelectedFile, wordToPdfHook]
   );
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
-    accept: { "application/pdf": [".pdf"] },
+    accept: isWordToPdf
+      ? {
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+            [".docx"],
+        }
+      : { "application/pdf": [".pdf"] },
     maxFiles: 1,
     maxSize: MAX_FILE_SIZE_BYTES,
     multiple: false,
@@ -331,19 +358,17 @@ function PdfPressPanelInner({
     if (!selectedFile || isBusy) return;
     setValidationError(null);
     setIntakeDone(false);
-    if (isWordTool) {
-      void wordHook.startConversion(selectedFile);
+    if (isPdfToWord) {
+      void pdfToWordHook.startConversion(selectedFile);
+    } else if (isWordToPdf) {
+      void wordToPdfHook.startConversion(selectedFile);
     } else {
       void compressHook.startCompression(selectedFile, level);
     }
   };
 
   const handleCancel = () => {
-    if (isWordTool) {
-      wordHook.cancel();
-    } else {
-      compressHook.cancel();
-    }
+    activeHook.cancel();
   };
 
   return (
@@ -361,20 +386,24 @@ function PdfPressPanelInner({
               <PixelCrate
                 mode={intakeDone ? "juggle" : "intake"}
                 size="lg"
-                variant={isWordTool ? "pdf-to-word" : "compress"}
+                variant={activeTool}
               />
             </div>
 
             <p className="font-pixel text-2xl font-bold text-ink">
               {!intakeDone
-                ? isWordTool
-                  ? "Tossing PDF into the converter..."
+                ? isConverterTool
+                  ? isWordToPdf
+                    ? "Tossing Word doc into the converter..."
+                    : "Tossing PDF into the converter..."
                   : "Tossing PDF into the crate..."
                 : status === "uploading"
                   ? `Uploading... ${uploadProgress}%`
-                  : isWordTool
+                  : isPdfToWord
                     ? "Converting PDF to Word (.docx)..."
-                    : "Compressing with PyMuPDF + Ghostscript..."}
+                    : isWordToPdf
+                      ? "Converting Word (.docx) to PDF..."
+                      : "Compressing with PyMuPDF + Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {selectedFile?.name} ({formatBytes(selectedFile?.size ?? 0)})
@@ -412,9 +441,11 @@ function PdfPressPanelInner({
                       aria-hidden="true"
                     />
                     <span>
-                      {isWordTool
+                      {isPdfToWord
                         ? "Rebuilding paragraphs, tables & images..."
-                        : "Crunching streams & images..."}
+                        : isWordToPdf
+                          ? "Paginating headings, tables & styles..."
+                          : "Crunching streams & images..."}
                     </span>
                   </div>
                 </div>
@@ -433,7 +464,90 @@ function PdfPressPanelInner({
               </Button>
             </div>
           </div>
-        ) : isWordTool && status === "success" && wordResult ? (
+        ) : isWordToPdf && status === "success" && convertedPdfResult ? (
+          <div className="animate-receipt-slide mx-auto max-w-2xl">
+            <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
+              <div
+                aria-hidden="true"
+                className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
+              />
+              <div className="p-3 sm:p-3.5">
+                <div className="mb-0.5 flex justify-center">
+                  <PixelCrate mode="eject" size="sm" variant="word-to-pdf" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-1.5">
+                  <h2 className="font-pixel text-lg font-bold text-ink sm:text-xl">
+                    PDF Document Ready
+                  </h2>
+                  <span className="border-[3px] border-ink bg-pine px-2.5 py-0.5 font-pixel text-sm font-bold text-white shadow-[3px_3px_0_0_#12302B]">
+                    PDF READY
+                  </span>
+                </div>
+
+                <p className="mt-1 truncate text-[11px] font-bold text-ink/80">
+                  FILE: {buildConvertedPdfFilename(convertedPdfResult.originalName)}{" "}
+                  · {convertedPdfResult.pageCount}{" "}
+                  {convertedPdfResult.pageCount === 1 ? "page" : "pages"}
+                </p>
+
+                <div className="mt-2 grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Original Word
+                    </span>
+                    <PixelPaperStack variant="tall" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(convertedPdfResult.originalSize)}
+                    </p>
+                  </div>
+
+                  <ArrowRight
+                    className="mx-auto h-4 w-4 rotate-90 text-ink sm:rotate-0"
+                    aria-hidden="true"
+                  />
+
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Converted PDF
+                    </span>
+                    <PixelPaperStack variant="compact" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(convertedPdfResult.convertedSize)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() =>
+                      triggerBlobDownload(
+                        convertedPdfResult.blob,
+                        buildConvertedPdfFilename(convertedPdfResult.originalName)
+                      )
+                    }
+                    className="w-full font-pixel text-base sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download PDF
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-bold text-ink/80 underline-offset-4 hover:text-coral-dark hover:underline"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Convert Another
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : isPdfToWord && status === "success" && wordResult ? (
           <div className="animate-receipt-slide mx-auto max-w-2xl">
             <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
               <div
@@ -516,7 +630,7 @@ function PdfPressPanelInner({
               </div>
             </div>
           </div>
-        ) : !isWordTool && status === "success" && result ? (
+        ) : !isConverterTool && status === "success" && result ? (
           (() => {
             const isSmaller =
               !result.alreadyOptimized &&
@@ -714,18 +828,25 @@ function PdfPressPanelInner({
                   }`}
                 />
 
-                <input {...getInputProps()} aria-label="Upload PDF file" />
+                <input
+                  {...getInputProps()}
+                  aria-label={isWordToPdf ? "Upload Word file" : "Upload PDF file"}
+                />
                 <PixelCrate mode={isDragActive ? "open" : "idle"} size="md" />
 
                 <p className="mt-2 font-pixel text-2xl font-bold text-ink">
                   {isDragActive
                     ? "Drop it right into the press bed!"
-                    : isWordTool
+                    : isPdfToWord
                       ? "Drop your PDF to convert to Word"
-                      : "Drop your PDF into the press crate"}
+                      : isWordToPdf
+                        ? "Drop your Word (.docx) to convert"
+                        : "Drop your PDF into the press crate"}
                 </p>
                 <p className="mt-1 text-xs text-ink/80 sm:text-sm">
-                  1 PDF file up to {MAX_FILE_SIZE_MB} MB · Drag &amp; drop or browse
+                  {isWordToPdf
+                    ? `1 .docx file up to ${MAX_FILE_SIZE_MB} MB · Drag & drop or browse`
+                    : `1 PDF file up to ${MAX_FILE_SIZE_MB} MB · Drag & drop or browse`}
                 </p>
 
                 <div className="mt-3.5">
@@ -739,7 +860,7 @@ function PdfPressPanelInner({
                     }}
                   >
                     <Upload className="h-4 w-4" aria-hidden="true" />
-                    Choose PDF
+                    {isWordToPdf ? "Choose Word File" : "Choose PDF"}
                   </Button>
                 </div>
               </div>
@@ -792,7 +913,7 @@ function PdfPressPanelInner({
 
             {selectedFile && (
               <div className="animate-receipt-slide mt-4">
-                {!isWordTool && (
+                {!isConverterTool && (
                   <>
                     <p
                       id="compression-level-label"
@@ -878,7 +999,11 @@ function PdfPressPanelInner({
                     onClick={handlePrimaryAction}
                     className="w-full min-w-0 font-pixel text-xl sm:w-auto sm:flex-1"
                   >
-                    {isWordTool ? "Convert to Word (.docx)" : "Compress PDF"}
+                    {isPdfToWord
+                      ? "Convert to Word (.docx)"
+                      : isWordToPdf
+                        ? "Convert to PDF"
+                        : "Compress PDF"}
                   </Button>
                 </div>
               </div>

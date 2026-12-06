@@ -5,6 +5,7 @@ import { useActiveTool } from "@/components/tool-context";
 const TOOL_HEADINGS = {
   compress: "Compress PDF Files Without the Hassle.",
   "pdf-to-word": "Convert PDF to Word Without the Hassle.",
+  "word-to-pdf": "Convert Word to PDF Without the Hassle.",
 } as const;
 
 export function HeroHeading() {
