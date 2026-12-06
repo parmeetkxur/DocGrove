@@ -43,8 +43,8 @@ const LEVELS: ReadonlyArray<{
   {
     id: "low",
     label: "Low",
-    desc: "Best quality",
-    badge: "300 DPI",
+    desc: "Lossless · Best quality",
+    badge: "Original",
     accentClass: "border-pine/70 hover:bg-pine/10",
     selectedClass: "bg-pine text-white border-ink",
     icon: "low",
@@ -52,7 +52,7 @@ const LEVELS: ReadonlyArray<{
   {
     id: "recommended",
     label: "Recommended",
-    desc: "Balanced",
+    desc: "Balanced · 175 DPI",
     badge: "Popular",
     accentClass: "border-amber hover:bg-amber-soft/45",
     selectedClass: "bg-amber text-ink border-ink",
@@ -61,7 +61,7 @@ const LEVELS: ReadonlyArray<{
   {
     id: "high",
     label: "High",
-    desc: "Smallest file",
+    desc: "Smallest · Lower image quality",
     badge: "Compact",
     accentClass: "border-coral-dark/70 hover:bg-coral/10",
     selectedClass: "bg-coral-dark text-white border-ink",
@@ -305,7 +305,7 @@ export function PdfPressPanel() {
                 ? "Tossing PDF into the crate..."
                 : status === "uploading"
                   ? `Uploading to the press... ${uploadProgress}%`
-                  : "Juggling & compressing with Ghostscript..."}
+                  : "Juggling & compressing with PyMuPDF..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {selectedFile?.name} ({formatBytes(selectedFile?.size ?? 0)})
@@ -454,7 +454,7 @@ export function PdfPressPanel() {
 
                     {!isSmaller && (
                       <p className="mt-2 border-[3px] border-ink bg-amber-soft/70 px-3 py-1.5 text-center text-[11px] font-bold text-ink">
-                        This PDF is already tightly packed — Ghostscript output (
+                        This PDF is already tightly packed — PyMuPDF output (
                         {formatBytes(result.compressedSize)}) was not smaller than
                         your original ({formatBytes(result.originalSize)}). We
                         recommend keeping your original file.

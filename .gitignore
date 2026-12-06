@@ -5,8 +5,11 @@ node_modules/
 frontend/.next/
 frontend/out/
 
-# Backend build & temp uploads
+# Backend build, Python venv & temp uploads
 backend/dist/
+backend/.venv/
+**/__pycache__/
+*.py[cod]
 backend/uploads/*
 !backend/uploads/.gitkeep
 

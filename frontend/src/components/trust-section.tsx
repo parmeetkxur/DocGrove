@@ -4,22 +4,22 @@ import { PixelBird } from "@/components/pixel-art";
 const PIPELINE_STEPS = [
   { step: "01", label: "UUID Upload", detail: "50 MB cap · .pdf" },
   { step: "02", label: "Magic Bytes", detail: "Checks %PDF-" },
-  { step: "03", label: "Ghostscript", detail: "-dSAFER · 60s cap" },
+  { step: "03", label: "PyMuPDF", detail: "DPI-aware · 60s cap" },
   { step: "04", label: "Auto-Delete", detail: "Unlinked on close" },
 ];
 
 const TRUST_ITEMS = [
   {
     icon: ShieldCheck,
-    tag: "01 // SANDBOX",
-    title: "Real Ghostscript Engine",
+    tag: "01 // ENGINE",
+    title: "Real PyMuPDF Engine",
     description: (
       <>
-        Processed by Ghostscript with{" "}
+        Processed by{" "}
         <span className="whitespace-nowrap font-semibold text-[#1E3A2F]">
-          -dSAFER
-        </span>
-        . Zero fake compression.
+          PyMuPDF
+        </span>{" "}
+        with lossless &amp; DPI-aware presets.
       </>
     ),
   },

@@ -6,15 +6,19 @@ import { env } from '../config/env';
 const execFileAsync = promisify(execFile);
 const router = Router();
 
-async function probeGhostscript(): Promise<{
+async function probePyMuPdf(): Promise<{
   available: boolean;
   version: string | null;
 }> {
   try {
-    const { stdout } = await execFileAsync(env.gsBinary, ['--version'], {
-      timeout: 2000,
-      windowsHide: true,
-    });
+    const { stdout } = await execFileAsync(
+      env.pythonBinary,
+      ['-c', 'import pymupdf; print(pymupdf.__version__)'],
+      {
+        timeout: 3000,
+        windowsHide: true,
+      }
+    );
     const version = stdout.trim() || null;
     return { available: Boolean(version), version };
   } catch {
@@ -23,10 +27,11 @@ async function probeGhostscript(): Promise<{
 }
 
 router.get('/health', async (_req: Request, res: Response) => {
-  const ghostscript = await probeGhostscript();
+  const pymupdf = await probePyMuPdf();
   res.status(200).json({
     status: 'ok',
-    ghostscript,
+    engine: 'pymupdf',
+    pymupdf,
   });
 });
 

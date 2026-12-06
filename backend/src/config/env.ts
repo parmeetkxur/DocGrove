@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -12,11 +14,24 @@ function parseCorsOrigin(raw: string | undefined): string | string[] {
   return origins;
 }
 
+function resolveDefaultPythonBinary(): string {
+  const venvPython = path.resolve(
+    process.cwd(),
+    '.venv',
+    process.platform === 'win32' ? 'Scripts' : 'bin',
+    process.platform === 'win32' ? 'python.exe' : 'python'
+  );
+  if (fs.existsSync(venvPython)) {
+    return venvPython;
+  }
+  return process.platform === 'win32' ? 'python' : 'python3';
+}
+
 export const env = {
   port: Number(process.env.PORT) || 4000,
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),
-  gsBinary: process.env.GS_BINARY || (process.platform === 'win32' ? 'gswin64c' : 'gs'),
+  pythonBinary: process.env.PYTHON_BINARY || resolveDefaultPythonBinary(),
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 50,
-  gsTimeoutMs: Number(process.env.GS_TIMEOUT_MS) || 60_000,
+  compressionTimeoutMs: Number(process.env.COMPRESSION_TIMEOUT_MS) || 60_000,
   maxConcurrentJobs: Number(process.env.MAX_CONCURRENT_JOBS) || 2,
 };

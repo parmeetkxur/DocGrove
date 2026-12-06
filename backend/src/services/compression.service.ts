@@ -1,16 +1,17 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { env } from '../config/env';
 import { AppError } from '../utils/app-error';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
 export type CompressionLevel = 'low' | 'recommended' | 'high';
 
-const LEVEL_PRESETS: Record<CompressionLevel, string> = {
-  low: '/prepress',
-  recommended: '/ebook',
-  high: '/screen',
-};
+const COMPRESS_SCRIPT_PATH = path.resolve(
+  process.cwd(),
+  'scripts',
+  'compress_pdf.py'
+);
 
 let activeJobs = 0;
 
@@ -44,19 +45,8 @@ export async function compressPdf({
   }
 
   activeJobs += 1;
-  const preset = LEVEL_PRESETS[level];
 
-  const args = [
-    '-sDEVICE=pdfwrite',
-    '-dCompatibilityLevel=1.4',
-    `-dPDFSETTINGS=${preset}`,
-    '-dSAFER',
-    '-dBATCH',
-    '-dNOPAUSE',
-    '-dQUIET',
-    `-sOutputFile=${outputPath}`,
-    inputPath,
-  ];
+  const args = [COMPRESS_SCRIPT_PATH, inputPath, outputPath, level];
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -65,7 +55,7 @@ export async function compressPdf({
       let aborted = false;
       let stderr = '';
 
-      const child = spawn(env.gsBinary, args, {
+      const child = spawn(env.pythonBinary, args, {
         stdio: ['ignore', 'ignore', 'pipe'],
         windowsHide: true,
       });
@@ -101,7 +91,7 @@ export async function compressPdf({
             'Compression took too long and was stopped. Try a smaller PDF.'
           )
         );
-      }, env.gsTimeoutMs);
+      }, env.compressionTimeoutMs);
 
       child.stderr.on('data', (chunk: Buffer) => {
         if (stderr.length < 4096) {
@@ -136,13 +126,28 @@ export async function compressPdf({
           return;
         }
 
-        const lowerErr = stderr.toLowerCase();
-        if (lowerErr.includes('password') || lowerErr.includes('encrypted')) {
+        const upperErr = stderr.toUpperCase();
+        if (
+          code === 2 ||
+          upperErr.includes('ENCRYPTED_PDF') ||
+          upperErr.includes('PASSWORD')
+        ) {
           finish(
             new AppError(
               422,
               'ENCRYPTED_PDF',
               'This PDF is password-protected. Please unlock it before compressing.'
+            )
+          );
+          return;
+        }
+
+        if (upperErr.includes('MODULENOTFOUNDERROR')) {
+          finish(
+            new AppError(
+              500,
+              'ENGINE_UNAVAILABLE',
+              'PDF compression engine (PyMuPDF) is not installed on this server.'
             )
           );
           return;
