@@ -3,14 +3,18 @@ from pathlib import Path
 import pymupdf
 
 
-SAVE_OPTIONS = {
-    "garbage": 4,
-    "clean": True,
-    "deflate": True,
-    "deflate_images": True,
-    "deflate_fonts": True,
-    "use_objstms": True,
-}
+def build_save_options(level: str, page_count: int) -> dict:
+    # For large multi-page/image PDFs or lossy modes, skip expensive content-stream
+    # cleaning and full stream byte-deduplication to stay fast on low-CPU hosts.
+    use_heavy_dedup = level == "low" and page_count <= 30
+    return {
+        "garbage": 4 if use_heavy_dedup else 3,
+        "clean": use_heavy_dedup,
+        "deflate": True,
+        "deflate_images": level == "low",
+        "deflate_fonts": True,
+        "use_objstms": True,
+    }
 
 
 def fail(code: str, message: str, exit_code: int) -> None:
@@ -76,7 +80,7 @@ def compress_pdf(input_path: str, output_path: str, level: str) -> None:
                 gray=True,
             )
 
-        doc.save(output_path, **SAVE_OPTIONS)
+        doc.save(output_path, **build_save_options(level, doc.page_count))
     except SystemExit:
         raise
     except Exception as exc:

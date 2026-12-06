@@ -32,6 +32,6 @@ export const env = {
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),
   pythonBinary: process.env.PYTHON_BINARY || resolveDefaultPythonBinary(),
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 50,
-  compressionTimeoutMs: Number(process.env.COMPRESSION_TIMEOUT_MS) || 60_000,
+  compressionTimeoutMs: Number(process.env.COMPRESSION_TIMEOUT_MS) || 180_000,
   maxConcurrentJobs: Number(process.env.MAX_CONCURRENT_JOBS) || 2,
 };
