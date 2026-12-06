@@ -138,16 +138,48 @@ def convert_word_to_pdf(input_path: str, output_path: str) -> None:
         story = pymupdf.Story(html=html_content)
         mediabox = pymupdf.paper_rect("a4")
         where = mediabox + (54, 54, -54, -54)
-        writer = pymupdf.DocumentWriter(output_path)
+        tmp_dir = tempfile.mkdtemp(prefix="docgrove-w2p-raw-")
+        raw_pdf = os.path.join(tmp_dir, "raw.pdf")
         try:
-            more = 1
-            while more:
-                device = writer.begin_page(mediabox)
-                more, _ = story.place(where)
-                story.draw(device, None)
-                writer.end_page()
+            writer = pymupdf.DocumentWriter(raw_pdf)
+            try:
+                more = 1
+                while more:
+                    device = writer.begin_page(mediabox)
+                    more, _ = story.place(where)
+                    story.draw(device, None)
+                    writer.end_page()
+            finally:
+                writer.close()
+
+            with pymupdf.open(raw_pdf) as raw_doc:
+                try:
+                    raw_doc.subset_fonts()
+                except Exception:
+                    pass
+                try:
+                    raw_doc.rewrite_images(
+                        dpi_threshold=200,
+                        dpi_target=175,
+                        quality=88,
+                        lossy=True,
+                        lossless=True,
+                        bitonal=False,
+                        color=True,
+                        gray=True,
+                    )
+                except Exception:
+                    pass
+                raw_doc.save(
+                    output_path,
+                    garbage=4,
+                    deflate=True,
+                    deflate_images=True,
+                    deflate_fonts=True,
+                    use_objstms=True,
+                )
         finally:
-            writer.close()
+            shutil.rmtree(tmp_dir, ignore_errors=True)
 
     if not os.path.exists(output_path) or os.path.getsize(output_path) == 0:
         fail("CORRUPTED_DOCX", "Conversion produced an empty PDF file.", 3)
