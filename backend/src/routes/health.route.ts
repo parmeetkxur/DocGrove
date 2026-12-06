@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Router, Request, Response } from 'express';
-import { env } from '../config/env';
+import { env, getPythonProcessEnv } from '../config/env';
 
 const execFileAsync = promisify(execFile);
 const router = Router();
@@ -17,6 +17,7 @@ async function probePyMuPdf(): Promise<{
       {
         timeout: 3000,
         windowsHide: true,
+        env: getPythonProcessEnv(),
       }
     );
     const version = stdout.trim() || null;

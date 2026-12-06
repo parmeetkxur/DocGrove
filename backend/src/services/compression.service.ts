@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { env } from '../config/env';
+import { env, getPythonProcessEnv } from '../config/env';
 import { AppError } from '../utils/app-error';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
@@ -69,6 +69,7 @@ export async function compressPdf({
       const child = spawn(env.pythonBinary, args, {
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
+        env: getPythonProcessEnv(),
       });
 
       const finish = (err?: Error) => {
@@ -159,7 +160,7 @@ export async function compressPdf({
           return;
         }
 
-        if (upperErr.includes('MODULENOTFOUNDERROR')) {
+        if (code === 5 || upperErr.includes('MODULENOTFOUNDERROR')) {
           finish(
             new AppError(
               500,

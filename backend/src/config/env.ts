@@ -27,6 +27,18 @@ function resolveDefaultPythonBinary(): string {
   return process.platform === 'win32' ? 'python' : 'python3';
 }
 
+export function getPythonProcessEnv(): NodeJS.ProcessEnv {
+  const pydepsDir = path.resolve(process.cwd(), 'pydeps');
+  if (!fs.existsSync(pydepsDir)) {
+    return process.env;
+  }
+  const existing = process.env.PYTHONPATH;
+  return {
+    ...process.env,
+    PYTHONPATH: existing ? `${pydepsDir}${path.delimiter}${existing}` : pydepsDir,
+  };
+}
+
 export const env = {
   port: Number(process.env.PORT) || 4000,
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),

@@ -8,6 +8,7 @@ frontend/out/
 # Backend build, Python venv & temp uploads
 backend/dist/
 backend/.venv/
+backend/pydeps/
 **/__pycache__/
 *.py[cod]
 backend/uploads/*

@@ -4,16 +4,18 @@ import path from 'node:path';
 
 const backendDir = process.cwd();
 const venvDir = path.join(backendDir, '.venv');
+const pydepsDir = path.join(backendDir, 'pydeps');
 const venvPython = path.join(
   venvDir,
   process.platform === 'win32' ? 'Scripts' : 'bin',
   process.platform === 'win32' ? 'python.exe' : 'python'
 );
 
-function canImportPyMuPdf(pythonCmd) {
+function canImportPyMuPdf(pythonCmd, extraEnv = {}) {
   const res = spawnSync(pythonCmd, ['-c', 'import pymupdf'], {
     stdio: 'ignore',
     windowsHide: true,
+    env: { ...process.env, ...extraEnv },
   });
   return res.status === 0;
 }
@@ -42,12 +44,42 @@ if (!sysPython) {
   process.exit(0);
 }
 
+if (
+  fs.existsSync(pydepsDir) &&
+  canImportPyMuPdf(sysPython, { PYTHONPATH: pydepsDir })
+) {
+  console.log('PyMuPDF already installed in pydeps/');
+  process.exit(0);
+}
+
 if (canImportPyMuPdf(sysPython)) {
   console.log('PyMuPDF already available on system Python');
   process.exit(0);
 }
 
-console.log('Setting up Python venv and installing PyMuPDF...');
+console.log('Installing PyMuPDF into backend/pydeps/...');
+const pydepsRes = spawnSync(
+  sysPython,
+  [
+    '-m',
+    'pip',
+    'install',
+    '--no-cache-dir',
+    '--upgrade',
+    '--target',
+    pydepsDir,
+    '-r',
+    'requirements.txt',
+  ],
+  { cwd: backendDir, stdio: 'inherit', windowsHide: true }
+);
+
+if (pydepsRes.status === 0 && canImportPyMuPdf(sysPython, { PYTHONPATH: pydepsDir })) {
+  console.log('PyMuPDF installed in backend/pydeps/');
+  process.exit(0);
+}
+
+console.log('Falling back to Python venv installation...');
 const venvRes = spawnSync(sysPython, ['-m', 'venv', '.venv'], {
   cwd: backendDir,
   stdio: 'inherit',
@@ -66,11 +98,5 @@ if (venvRes.status === 0 && fs.existsSync(venvPython)) {
   }
 }
 
-// Fallback: install directly with system python --user if venv is unavailable
-console.log('Falling back to pip install --user...');
-const fallbackRes = spawnSync(
-  sysPython,
-  ['-m', 'pip', 'install', '--user', '--no-cache-dir', '-r', 'requirements.txt'],
-  { cwd: backendDir, stdio: 'inherit', windowsHide: true }
-);
-process.exit(fallbackRes.status ?? 1);
+console.warn('Warning: Could not install PyMuPDF; Ghostscript fallback remains available.');
+process.exit(0);
