@@ -35,6 +35,7 @@ const LEVELS: ReadonlyArray<{
   id: CompressionLevel;
   label: string;
   desc: string;
+  subdesc: string;
   badge: string;
   accentClass: string;
   selectedClass: string;
@@ -43,7 +44,8 @@ const LEVELS: ReadonlyArray<{
   {
     id: "low",
     label: "Low",
-    desc: "Lossless · Best quality",
+    desc: "Lossless",
+    subdesc: "Best quality",
     badge: "Original",
     accentClass: "border-pine/70 hover:bg-pine/10",
     selectedClass: "bg-pine text-white border-ink",
@@ -53,6 +55,7 @@ const LEVELS: ReadonlyArray<{
     id: "recommended",
     label: "Recommended",
     desc: "Balanced · 175 DPI",
+    subdesc: "Good visual quality",
     badge: "Popular",
     accentClass: "border-amber hover:bg-amber-soft/45",
     selectedClass: "bg-amber text-ink border-ink",
@@ -61,7 +64,8 @@ const LEVELS: ReadonlyArray<{
   {
     id: "high",
     label: "High",
-    desc: "Smallest · Lower image quality",
+    desc: "Smallest file",
+    subdesc: "Lower image quality",
     badge: "Compact",
     accentClass: "border-coral-dark/70 hover:bg-coral/10",
     selectedClass: "bg-coral-dark text-white border-ink",
@@ -682,7 +686,7 @@ export function PdfPressPanel() {
                           )}
                         </div>
                         <div
-                          className={`mt-1 text-xs ${
+                          className={`mt-1.5 text-xs leading-snug ${
                             selected
                               ? lvl.id === "recommended"
                                 ? "text-ink/85"
@@ -690,7 +694,8 @@ export function PdfPressPanel() {
                               : "text-ink/75"
                           }`}
                         >
-                          {lvl.desc}
+                          <div>{lvl.desc}</div>
+                          <div className="opacity-85">{lvl.subdesc}</div>
                         </div>
                       </button>
                     );
