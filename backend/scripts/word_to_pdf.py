@@ -34,6 +34,37 @@ def render_runs_html(paragraph: docx.text.paragraph.Paragraph) -> str:
     return "".join(parts)
 
 
+def optimize_image_for_html(blob: bytes, content_type: str) -> tuple[bytes, str]:
+    """Convert large or lossless images to compact JPEG for Story HTML embedding."""
+    try:
+        pix = pymupdf.Pixmap(blob)
+        if pix.colorspace is None:
+            return blob, content_type
+
+        # Flatten alpha onto white paper so PNG screenshots can be JPEG-encoded
+        if pix.alpha:
+            bg = pymupdf.Pixmap(pymupdf.csRGB, pix.irect, False)
+            bg.set_rect(bg.irect, (255, 255, 255))
+            bg.copy(pix, pix.irect)
+            pix = bg
+        elif pix.colorspace.n not in (1, 3):
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+
+        # Downscale oversized images (>1600px on longest edge) by integer factor
+        max_dim = max(pix.width, pix.height)
+        if max_dim > 1600:
+            shrink_n = max(1, (max_dim // 1600).bit_length() - 1)
+            if shrink_n > 0:
+                pix.shrink(shrink_n)
+
+        jpg_bytes = pix.tobytes("jpeg", jpg_quality=85)
+        if len(jpg_bytes) < len(blob):
+            return jpg_bytes, "image/jpeg"
+    except Exception:
+        pass
+    return blob, content_type
+
+
 def docx_to_html(doc: docx.document.Document) -> str:
     blocks: list[str] = []
 
@@ -69,9 +100,10 @@ def docx_to_html(doc: docx.document.Document) -> str:
             try:
                 img_part = rel.target_part
                 ctype = getattr(img_part, "content_type", "image/png")
-                b64 = base64.b64encode(img_part.blob).decode("ascii")
+                img_bytes, img_ctype = optimize_image_for_html(img_part.blob, ctype)
+                b64 = base64.b64encode(img_bytes).decode("ascii")
                 blocks.append(
-                    f'<p><img src="data:{ctype};base64,{b64}" style="max-width:100%;" /></p>'
+                    f'<p><img src="data:{img_ctype};base64,{b64}" style="max-width:100%;" /></p>'
                 )
             except Exception:
                 continue
@@ -170,14 +202,52 @@ def convert_word_to_pdf(input_path: str, output_path: str) -> None:
                     )
                 except Exception:
                     pass
+                pymupdf_out = os.path.join(tmp_dir, "pymupdf.pdf")
                 raw_doc.save(
-                    output_path,
+                    pymupdf_out,
                     garbage=4,
                     deflate=True,
-                    deflate_images=True,
+                    deflate_images=False,
                     deflate_fonts=True,
                     use_objstms=True,
                 )
+
+            best_path = pymupdf_out
+            gs_bin = shutil.which("gs")
+            if gs_bin:
+                gs_out = os.path.join(tmp_dir, "gs.pdf")
+                try:
+                    proc = subprocess.run(
+                        [
+                            gs_bin,
+                            "-sDEVICE=pdfwrite",
+                            "-dCompatibilityLevel=1.4",
+                            "-dPDFSETTINGS=/ebook",
+                            "-dNOPAUSE",
+                            "-dQUIET",
+                            "-dBATCH",
+                            "-dSAFER",
+                            "-dDetectDuplicateImages=true",
+                            "-dCompressFonts=true",
+                            "-dSubsetFonts=true",
+                            f"-sOutputFile={gs_out}",
+                            pymupdf_out,
+                        ],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        timeout=60,
+                        check=False,
+                    )
+                    if (
+                        proc.returncode == 0
+                        and os.path.exists(gs_out)
+                        and 0 < os.path.getsize(gs_out) < os.path.getsize(best_path)
+                    ):
+                        best_path = gs_out
+                except Exception:
+                    pass
+
+            shutil.copyfile(best_path, output_path)
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
