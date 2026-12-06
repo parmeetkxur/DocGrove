@@ -465,7 +465,7 @@ function PdfPressPanelInner({
             </div>
           </div>
         ) : isWordToPdf && status === "success" && convertedPdfResult ? (
-          <div className="animate-receipt-slide mx-auto max-w-2xl">
+          <div className="animate-receipt-slide mx-auto w-full max-w-2xl">
             <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
               <div
                 aria-hidden="true"
@@ -548,7 +548,7 @@ function PdfPressPanelInner({
             </div>
           </div>
         ) : isPdfToWord && status === "success" && wordResult ? (
-          <div className="animate-receipt-slide mx-auto max-w-2xl">
+          <div className="animate-receipt-slide mx-auto w-full max-w-2xl">
             <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
               <div
                 aria-hidden="true"
@@ -657,7 +657,7 @@ function PdfPressPanelInner({
                   : "ALREADY OPTIMIZED";
 
             return (
-              <div className="animate-receipt-slide mx-auto max-w-2xl">
+              <div className="animate-receipt-slide mx-auto w-full max-w-2xl">
                 {/* Printed Receipt Result Card with serrated pixel edges */}
                 <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
                   <div
