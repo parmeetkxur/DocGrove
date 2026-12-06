@@ -9,12 +9,15 @@ import { TrustSection } from "@/components/trust-section";
 import { GroveToolsSection } from "@/components/grove-tools-section";
 import { Footer } from "@/components/footer";
 import { ScrollToTopOnLoad } from "@/components/scroll-to-top-on-load";
+import { ActiveToolProvider } from "@/components/tool-context";
+import { HeroHeading } from "@/components/hero-heading";
 
 export default function Home() {
   return (
-    <div id="top" className="flex min-h-screen flex-col bg-sage text-ink">
-      <ScrollToTopOnLoad />
-      <Navbar />
+    <ActiveToolProvider>
+      <div id="top" className="flex min-h-screen flex-col bg-sage text-ink">
+        <ScrollToTopOnLoad />
+        <Navbar />
 
       <main className="flex-1">
         {/* Hero with layered pixel sky, drifting clouds & forest clearing locked to 100dvh */}
@@ -44,9 +47,7 @@ export default function Home() {
           </div>
 
           <div className="relative z-10 mx-auto my-auto max-w-3xl px-4 py-4 text-center sm:px-6">
-            <h1 className="font-pixel text-3xl font-bold leading-tight text-ink sm:text-5xl">
-              Compress PDF Files Without the Hassle.
-            </h1>
+            <HeroHeading />
           </div>
 
           {/* Forest Clearing: flanking pines & central press crate anchored to bottom grass line */}
@@ -95,6 +96,7 @@ export default function Home() {
           <Footer />
         </div>
       </main>
-    </div>
+      </div>
+    </ActiveToolProvider>
   );
 }

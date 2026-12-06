@@ -1,0 +1,17 @@
+"use client";
+
+import { useActiveTool } from "@/components/tool-context";
+
+const TOOL_HEADINGS = {
+  compress: "Compress PDF Files Without the Hassle.",
+  "pdf-to-word": "Convert PDF to Word Without the Hassle.",
+} as const;
+
+export function HeroHeading() {
+  const { activeTool } = useActiveTool();
+  return (
+    <h1 className="font-pixel text-3xl font-bold leading-tight text-ink sm:text-5xl">
+      {TOOL_HEADINGS[activeTool]}
+    </h1>
+  );
+}

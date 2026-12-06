@@ -12,7 +12,7 @@ const venvPython = path.join(
 );
 
 function canImportPyMuPdf(pythonCmd, extraEnv = {}) {
-  const res = spawnSync(pythonCmd, ['-c', 'import pymupdf'], {
+  const res = spawnSync(pythonCmd, ['-c', 'import pymupdf, pdf2docx, docx'], {
     stdio: 'ignore',
     windowsHide: true,
     env: { ...process.env, ...extraEnv },

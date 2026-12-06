@@ -22,7 +22,10 @@ import {
 } from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
 import { useCompressPdf } from "@/hooks/use-compress-pdf";
+import { usePdfToWord } from "@/hooks/use-pdf-to-word";
 import { buildCompressedFilename } from "@/lib/compress-api";
+import { buildWordFilename } from "@/lib/pdf-to-word-api";
+import { useActiveTool } from "@/components/tool-context";
 import {
   CompressionLevel,
   MAX_FILE_SIZE_BYTES,
@@ -88,18 +91,22 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 }
 
 type CrateMode = "idle" | "open" | "intake" | "juggle" | "eject";
+type CrateVariant = "compress" | "pdf-to-word";
 
 function PixelCrate({
   mode = "idle",
   size = "md",
+  variant = "compress",
 }: {
   mode?: CrateMode;
   size?: "sm" | "md" | "lg";
+  variant?: CrateVariant;
 }) {
   const width = size === "lg" ? 132 : size === "sm" ? 84 : 108;
   const height = size === "lg" ? 110 : size === "sm" ? 70 : 90;
   const isOpen = mode === "open";
   const showFlyingDoc = mode === "intake" || mode === "eject";
+  const isWordEject = variant === "pdf-to-word" && mode === "eject";
 
   const lidClass =
     mode === "intake"
@@ -115,7 +122,14 @@ function PixelCrate({
       }`}
       style={{ width, height }}
     >
-      {/* Flying pixel PDF document for intake / eject */}
+      {/* Tool badge during juggling for non-compress tools */}
+      {mode === "juggle" && variant === "pdf-to-word" && (
+        <span className="pointer-events-none absolute -top-2 z-20 border-2 border-ink bg-amber-soft px-2 py-0.5 font-mono text-[10px] font-bold text-ink shadow-[2px_2px_0_0_#12302B]">
+          PDF → DOCX
+        </span>
+      )}
+
+      {/* Flying pixel document for intake / eject */}
       {showFlyingDoc && (
         <div
           aria-hidden="true"
@@ -136,10 +150,22 @@ function PixelCrate({
             <rect x="9" y="1" width="2" height="2" fill="#12302B" />
             <rect x="1" y="1" width="8" height="12" fill="#F6F3E7" />
             <rect x="9" y="3" width="2" height="10" fill="#F6F3E7" />
-            <rect x="3" y="4" width="6" height="1" fill="#C0403B" />
+            <rect
+              x="3"
+              y="4"
+              width="6"
+              height="1"
+              fill={isWordEject ? "#2B579A" : "#C0403B"}
+            />
             <rect x="3" y="6" width="6" height="1" fill="#12302B" />
             <rect x="3" y="8" width="5" height="1" fill="#12302B" />
-            <rect x="3" y="10" width="4" height="1" fill="#5F8F76" />
+            <rect
+              x="3"
+              y="10"
+              width="4"
+              height="1"
+              fill={isWordEject ? "#2B579A" : "#5F8F76"}
+            />
           </svg>
         </div>
       )}
@@ -199,23 +225,46 @@ function PixelCrate({
 }
 
 export function PdfPressPanel() {
+  const { activeTool } = useActiveTool();
+  return <PdfPressPanelInner key={activeTool} activeTool={activeTool} />;
+}
+
+function PdfPressPanelInner({
+  activeTool,
+}: {
+  activeTool: "compress" | "pdf-to-word";
+}) {
+  const isWordTool = activeTool === "pdf-to-word";
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [level, setLevel] = useState<CompressionLevel>("recommended");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [intakeDone, setIntakeDone] = useState(false);
 
-  const {
-    status,
-    uploadProgress,
-    isServerWaking,
-    result,
-    errorMessage,
-    startCompression,
-    cancel,
-    reset,
-  } = useCompressPdf();
+  const compressHook = useCompressPdf();
+  const wordHook = usePdfToWord();
+
+  const status = isWordTool ? wordHook.status : compressHook.status;
+  const uploadProgress = isWordTool
+    ? wordHook.uploadProgress
+    : compressHook.uploadProgress;
+  const isServerWaking = isWordTool
+    ? wordHook.isServerWaking
+    : compressHook.isServerWaking;
+  const errorMessage = isWordTool
+    ? wordHook.errorMessage
+    : compressHook.errorMessage;
+  const result = compressHook.result;
+  const wordResult = wordHook.result;
 
   const isBusy = status === "uploading" || status === "processing";
+
+  const resetAll = useCallback(() => {
+    setSelectedFile(null);
+    setValidationError(null);
+    compressHook.reset();
+    wordHook.reset();
+  }, [compressHook, wordHook]);
 
   useEffect(() => {
     if (!isBusy) return;
@@ -228,7 +277,8 @@ export function PdfPressPanel() {
   const onDrop = useCallback(
     (acceptedFiles: File[], rejections: FileRejection[]) => {
       setValidationError(null);
-      reset();
+      compressHook.reset();
+      wordHook.reset();
 
       if (rejections.length > 0) {
         const first = rejections[0];
@@ -260,7 +310,7 @@ export function PdfPressPanel() {
 
       setSelectedFile(file);
     },
-    [reset]
+    [compressHook, wordHook]
   );
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
@@ -274,16 +324,26 @@ export function PdfPressPanel() {
   });
 
   const handleRemove = () => {
-    setSelectedFile(null);
-    setValidationError(null);
-    reset();
+    resetAll();
   };
 
-  const handleCompress = () => {
+  const handlePrimaryAction = () => {
     if (!selectedFile || isBusy) return;
     setValidationError(null);
     setIntakeDone(false);
-    void startCompression(selectedFile, level);
+    if (isWordTool) {
+      void wordHook.startConversion(selectedFile);
+    } else {
+      void compressHook.startCompression(selectedFile, level);
+    }
+  };
+
+  const handleCancel = () => {
+    if (isWordTool) {
+      wordHook.cancel();
+    } else {
+      compressHook.cancel();
+    }
   };
 
   return (
@@ -301,15 +361,20 @@ export function PdfPressPanel() {
               <PixelCrate
                 mode={intakeDone ? "juggle" : "intake"}
                 size="lg"
+                variant={isWordTool ? "pdf-to-word" : "compress"}
               />
             </div>
 
             <p className="font-pixel text-2xl font-bold text-ink">
               {!intakeDone
-                ? "Tossing PDF into the crate..."
+                ? isWordTool
+                  ? "Tossing PDF into the converter..."
+                  : "Tossing PDF into the crate..."
                 : status === "uploading"
-                  ? `Uploading to the press... ${uploadProgress}%`
-                  : "Compressing with PyMuPDF + Ghostscript..."}
+                  ? `Uploading... ${uploadProgress}%`
+                  : isWordTool
+                    ? "Converting PDF to Word (.docx)..."
+                    : "Compressing with PyMuPDF + Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {selectedFile?.name} ({formatBytes(selectedFile?.size ?? 0)})
@@ -346,7 +411,11 @@ export function PdfPressPanel() {
                       className="h-3.5 w-3.5 animate-spin"
                       aria-hidden="true"
                     />
-                    <span>Crunching streams &amp; images...</span>
+                    <span>
+                      {isWordTool
+                        ? "Rebuilding paragraphs, tables & images..."
+                        : "Crunching streams & images..."}
+                    </span>
                   </div>
                 </div>
               )}
@@ -359,12 +428,95 @@ export function PdfPressPanel() {
             )}
 
             <div className="mt-5">
-              <Button type="button" variant="outline" size="sm" onClick={cancel}>
+              <Button type="button" variant="outline" size="sm" onClick={handleCancel}>
                 Cancel
               </Button>
             </div>
           </div>
-        ) : status === "success" && result ? (
+        ) : isWordTool && status === "success" && wordResult ? (
+          <div className="animate-receipt-slide mx-auto max-w-2xl">
+            <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
+              <div
+                aria-hidden="true"
+                className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
+              />
+              <div className="p-3 sm:p-3.5">
+                <div className="mb-0.5 flex justify-center">
+                  <PixelCrate mode="eject" size="sm" variant="pdf-to-word" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-1.5">
+                  <h2 className="font-pixel text-lg font-bold text-ink sm:text-xl">
+                    Word Document Ready
+                  </h2>
+                  <span className="border-[3px] border-ink bg-pine px-2.5 py-0.5 font-pixel text-sm font-bold text-white shadow-[3px_3px_0_0_#12302B]">
+                    DOCX READY
+                  </span>
+                </div>
+
+                <p className="mt-1 truncate text-[11px] font-bold text-ink/80">
+                  FILE: {buildWordFilename(wordResult.originalName)} ·{" "}
+                  {wordResult.pageCount}{" "}
+                  {wordResult.pageCount === 1 ? "page" : "pages"}
+                </p>
+
+                <div className="mt-2 grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Original PDF
+                    </span>
+                    <PixelPaperStack variant="tall" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(wordResult.originalSize)}
+                    </p>
+                  </div>
+
+                  <ArrowRight
+                    className="mx-auto h-4 w-4 rotate-90 text-ink sm:rotate-0"
+                    aria-hidden="true"
+                  />
+
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Word (.docx)
+                    </span>
+                    <PixelPaperStack variant="compact" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(wordResult.convertedSize)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() =>
+                      triggerBlobDownload(
+                        wordResult.blob,
+                        buildWordFilename(wordResult.originalName)
+                      )
+                    }
+                    className="w-full font-pixel text-base sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download Word (.docx)
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-bold text-ink/80 underline-offset-4 hover:text-coral-dark hover:underline"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Convert Another
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : !isWordTool && status === "success" && result ? (
           (() => {
             const isSmaller =
               !result.alreadyOptimized &&
@@ -568,7 +720,9 @@ export function PdfPressPanel() {
                 <p className="mt-2 font-pixel text-2xl font-bold text-ink">
                   {isDragActive
                     ? "Drop it right into the press bed!"
-                    : "Drop your PDF into the press crate"}
+                    : isWordTool
+                      ? "Drop your PDF to convert to Word"
+                      : "Drop your PDF into the press crate"}
                 </p>
                 <p className="mt-1 text-xs text-ink/80 sm:text-sm">
                   1 PDF file up to {MAX_FILE_SIZE_MB} MB · Drag &amp; drop or browse
@@ -638,77 +792,81 @@ export function PdfPressPanel() {
 
             {selectedFile && (
               <div className="animate-receipt-slide mt-4">
-                <p
-                  id="compression-level-label"
-                  className="mb-2 text-xs font-bold uppercase tracking-wider text-ink"
-                >
-                  Compression Level
-                </p>
-                <div
-                  role="radiogroup"
-                  aria-labelledby="compression-level-label"
-                  className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-                >
-                  {LEVELS.map((lvl) => {
-                    const selected = level === lvl.id;
-                    return (
-                      <button
-                        key={lvl.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => setLevel(lvl.id)}
-                        className={`pixel-btn cursor-pointer px-3.5 py-2.5 text-left ${
-                          selected
-                            ? lvl.selectedClass
-                            : `bg-cream text-ink ${lvl.accentClass}`
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            {lvl.icon === "low" && (
-                              <PixelDocStack className="h-5 w-5 shrink-0" />
-                            )}
-                            {lvl.icon === "recommended" && (
-                              <PixelSproutStar className="h-5 w-5 shrink-0" />
-                            )}
-                            {lvl.icon === "high" && (
-                              <PixelSingleSheet className="h-5 w-5 shrink-0" />
-                            )}
-                            <span className="font-pixel text-lg font-bold">
-                              {lvl.label}
-                            </span>
-                          </div>
-                          {selected ? (
-                            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          ) : (
-                            <span
-                              className={`border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                                lvl.id === "recommended"
-                                  ? "bg-amber-soft text-ink"
-                                  : "bg-sage/60 text-ink"
+                {!isWordTool && (
+                  <>
+                    <p
+                      id="compression-level-label"
+                      className="mb-2 text-xs font-bold uppercase tracking-wider text-ink"
+                    >
+                      Compression Level
+                    </p>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="compression-level-label"
+                      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+                    >
+                      {LEVELS.map((lvl) => {
+                        const selected = level === lvl.id;
+                        return (
+                          <button
+                            key={lvl.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => setLevel(lvl.id)}
+                            className={`pixel-btn cursor-pointer px-3.5 py-2.5 text-left ${
+                              selected
+                                ? lvl.selectedClass
+                                : `bg-cream text-ink ${lvl.accentClass}`
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                {lvl.icon === "low" && (
+                                  <PixelDocStack className="h-5 w-5 shrink-0" />
+                                )}
+                                {lvl.icon === "recommended" && (
+                                  <PixelSproutStar className="h-5 w-5 shrink-0" />
+                                )}
+                                {lvl.icon === "high" && (
+                                  <PixelSingleSheet className="h-5 w-5 shrink-0" />
+                                )}
+                                <span className="font-pixel text-lg font-bold">
+                                  {lvl.label}
+                                </span>
+                              </div>
+                              {selected ? (
+                                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              ) : (
+                                <span
+                                  className={`border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                    lvl.id === "recommended"
+                                      ? "bg-amber-soft text-ink"
+                                      : "bg-sage/60 text-ink"
+                                  }`}
+                                >
+                                  {lvl.badge}
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              className={`mt-1.5 text-xs leading-snug ${
+                                selected
+                                  ? lvl.id === "recommended"
+                                    ? "text-ink/85"
+                                    : "text-cream/90"
+                                  : "text-ink/75"
                               }`}
                             >
-                              {lvl.badge}
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          className={`mt-1.5 text-xs leading-snug ${
-                            selected
-                              ? lvl.id === "recommended"
-                                ? "text-ink/85"
-                                : "text-cream/90"
-                              : "text-ink/75"
-                          }`}
-                        >
-                          <div>{lvl.desc}</div>
-                          <div className="opacity-85">{lvl.subdesc}</div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                              <div>{lvl.desc}</div>
+                              <div className="opacity-85">{lvl.subdesc}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
 
                 <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row">
                   <div className="hidden shrink-0 sm:block">
@@ -717,10 +875,10 @@ export function PdfPressPanel() {
                   <Button
                     type="button"
                     size="lg"
-                    onClick={handleCompress}
+                    onClick={handlePrimaryAction}
                     className="w-full min-w-0 font-pixel text-xl sm:w-auto sm:flex-1"
                   >
-                    Compress PDF
+                    {isWordTool ? "Convert to Word (.docx)" : "Compress PDF"}
                   </Button>
                 </div>
               </div>

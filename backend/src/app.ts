@@ -5,6 +5,7 @@ import { env } from './config/env';
 import { errorHandler } from './middleware/error-handler';
 import compressRouter from './routes/compress.route';
 import healthRouter from './routes/health.route';
+import pdfToWordRouter from './routes/pdf-to-word.route';
 
 export function createApp() {
   const app = express();
@@ -21,12 +22,15 @@ export function createApp() {
         'X-Compressed-Size',
         'X-Compression-Engine',
         'X-Already-Optimized',
+        'X-Converted-Size',
+        'X-Page-Count',
       ],
     })
   );
 
   app.use('/api', healthRouter);
   app.use('/api', compressRouter);
+  app.use('/api', pdfToWordRouter);
 
   app.use(errorHandler);
 

@@ -3,9 +3,14 @@
 import { useSyncExternalStore } from "react";
 import { Sprout, Check } from "lucide-react";
 import { PixelSapling, VoxelPine } from "@/components/pixel-art";
+import { ActiveTool, useActiveTool } from "@/components/tool-context";
+
+const AVAILABLE_TOOLS: ReadonlyArray<{ id: ActiveTool; title: string }> = [
+  { id: "compress", title: "Compress PDF" },
+  { id: "pdf-to-word", title: "PDF to Word" },
+];
 
 const UPCOMING_TOOLS = [
-  "PDF to Word",
   "Word to PDF",
   "Merge",
   "Split",
@@ -51,6 +56,7 @@ function parseVotes(raw: string): string[] {
 }
 
 export function GroveToolsSection() {
+  const { setActiveTool } = useActiveTool();
   const rawVotes = useSyncExternalStore(
     subscribeVotes,
     getVotesSnapshot,
@@ -88,21 +94,25 @@ export function GroveToolsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-        {/* Available tool: full-grown pine */}
-        <a
-          href="#top"
-          className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:p-5"
-        >
-          <div className="my-1 flex h-11 w-11 items-center justify-center">
-            <VoxelPine size="sm" className="h-11 w-11" />
-          </div>
-          <h3 className="mt-1 font-pixel text-xl font-bold text-ink">
-            Compress PDF
-          </h3>
-          <span className="pixel-btn mt-3 inline-flex w-full items-center justify-center bg-pine px-3 py-1.5 text-xs font-bold text-white">
-            Use Tool →
-          </span>
-        </a>
+        {/* Available tools: full-grown pines */}
+        {AVAILABLE_TOOLS.map((tool) => (
+          <a
+            key={tool.id}
+            href="#top"
+            onClick={() => setActiveTool(tool.id)}
+            className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:p-5"
+          >
+            <div className="my-1 flex h-11 w-11 items-center justify-center">
+              <VoxelPine size="sm" className="h-11 w-11" />
+            </div>
+            <h3 className="mt-1 font-pixel text-xl font-bold text-ink">
+              {tool.title}
+            </h3>
+            <span className="pixel-btn mt-3 inline-flex w-full items-center justify-center bg-pine px-3 py-1.5 text-xs font-bold text-white">
+              Use Tool →
+            </span>
+          </a>
+        ))}
 
         {/* Interactive Sapling Cards: upvote what ships next */}
         {UPCOMING_TOOLS.map((tool) => {

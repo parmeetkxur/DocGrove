@@ -1,8 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { DocGroveLogo } from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
+import { useActiveTool } from "@/components/tool-context";
 
 export function Navbar() {
+  const { setActiveTool } = useActiveTool();
+
   return (
     <header className="sticky top-0 z-40 w-full border-b-[3px] border-ink bg-cream/95 backdrop-blur-xs">
       <nav
@@ -11,6 +16,7 @@ export function Navbar() {
       >
         <Link
           href="#top"
+          onClick={() => setActiveTool("compress")}
           className="rounded-[2px] focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-2"
         >
           <DocGroveLogo />
@@ -19,6 +25,7 @@ export function Navbar() {
         <div className="hidden items-center gap-6 text-sm font-bold sm:flex">
           <a
             href="#top"
+            onClick={() => setActiveTool("compress")}
             className="hover:text-coral-dark transition-colors underline-offset-4 hover:underline"
           >
             Compress
@@ -37,7 +44,7 @@ export function Navbar() {
           </a>
         </div>
 
-        <a href="#top">
+        <a href="#top" onClick={() => setActiveTool("compress")}>
           <Button size="sm" className="sm:h-10 sm:px-4 sm:text-sm">
             Compress a PDF
           </Button>
