@@ -518,7 +518,7 @@ function PdfPressPanelInner({
                   </div>
                 </div>
 
-                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-start">
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-between">
                   <Button
                     type="button"
                     variant="default"
@@ -601,7 +601,7 @@ function PdfPressPanelInner({
                   </div>
                 </div>
 
-                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-start">
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-between">
                   <Button
                     type="button"
                     variant="default"
@@ -739,7 +739,7 @@ function PdfPressPanelInner({
                       </p>
                     )}
 
-                    <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-start">
+                    <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-between">
                       {isSmaller ? (
                         <Button
                           type="button"
