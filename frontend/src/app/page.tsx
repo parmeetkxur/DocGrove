@@ -20,22 +20,22 @@ export default function Home() {
         <Navbar />
 
       <main className="flex-1">
-        {/* Hero with layered pixel sky, drifting clouds & forest clearing locked to 100dvh */}
-        <section className="relative flex min-h-[calc(100dvh-67px)] flex-col justify-between overflow-hidden pt-4 pb-0 [@media(max-height:650px)]:min-h-0">
-          {/* Drifting pixel clouds (hidden on narrow mobile for clean readability) */}
-          <PixelCloud className="pointer-events-none absolute top-5 left-6 hidden opacity-90 sm:block animate-cloud-drift" />
-          <PixelCloud className="pointer-events-none absolute top-8 right-10 hidden opacity-85 md:block animate-cloud-drift-slow" />
+        {/* Hero with layered pixel sky, drifting clouds & forest clearing */}
+        <section className="relative flex flex-col overflow-x-clip pt-6 pb-0 md:min-h-[calc(100dvh-67px)] md:justify-between md:pt-4 [@media(max-height:650px)]:min-h-0">
+          {/* Drifting pixel clouds (scaled down on mobile so they frame the sky cleanly) */}
+          <PixelCloud className="pointer-events-none absolute top-2 left-2 origin-top-left scale-[0.55] opacity-75 sm:top-5 sm:left-6 sm:scale-100 sm:opacity-90 animate-cloud-drift" />
+          <PixelCloud className="pointer-events-none absolute top-3 right-2 origin-top-right scale-[0.5] opacity-70 md:top-8 md:right-10 md:scale-100 md:opacity-85 animate-cloud-drift-slow" />
 
           {/* Subtle pixel birds gliding in the upper sky */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-6 left-[20%] hidden opacity-65 sm:block animate-bird-glide"
+            className="pointer-events-none absolute top-3 left-[24%] scale-75 opacity-60 sm:top-6 sm:left-[20%] sm:scale-100 sm:opacity-65 animate-bird-glide"
           >
             <PixelBird />
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-14 right-[22%] hidden opacity-60 md:block animate-bird-glide"
+            className="pointer-events-none absolute top-5 right-[24%] scale-75 opacity-55 md:top-14 md:right-[22%] md:scale-100 md:opacity-60 animate-bird-glide"
           >
             <PixelBird className="scale-90" />
           </div>
@@ -46,12 +46,21 @@ export default function Home() {
             <PixelBird className="scale-75" />
           </div>
 
-          <div className="relative z-10 mx-auto my-auto max-w-3xl px-4 py-4 text-center sm:px-6">
+          <div className="relative z-10 mx-auto mt-4 mb-5 max-w-3xl px-4 text-center sm:px-6 md:my-auto md:py-4">
             <HeroHeading />
           </div>
 
           {/* Forest Clearing: flanking pines & central press crate anchored to bottom grass line */}
           <div className="relative w-full">
+            {/* Mobile-only small corner pines in open space above the crate */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none mx-auto flex max-w-2xl items-end justify-between px-6 pb-1 md:hidden"
+            >
+              <VoxelPine size="sm" className="pine-sway-target h-10 w-10 opacity-90" />
+              <VoxelPine size="sm" className="pine-sway-target h-9 w-9 opacity-85" />
+            </div>
+
             {/* Green pixel ground strip flush at the bottom edge of the first viewport */}
             <div
               className="pixel-grass-strip pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
