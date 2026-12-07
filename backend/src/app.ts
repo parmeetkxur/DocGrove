@@ -5,6 +5,7 @@ import { env } from './config/env';
 import { errorHandler } from './middleware/error-handler';
 import compressRouter from './routes/compress.route';
 import healthRouter from './routes/health.route';
+import mergeRouter from './routes/merge.route';
 import pdfToWordRouter from './routes/pdf-to-word.route';
 import wordToPdfRouter from './routes/word-to-pdf.route';
 
@@ -37,6 +38,7 @@ export function createApp() {
   app.use('/api', compressRouter);
   app.use('/api', pdfToWordRouter);
   app.use('/api', wordToPdfRouter);
+  app.use('/api', mergeRouter);
 
   app.use(errorHandler);
 

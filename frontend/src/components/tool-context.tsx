@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState } from "react";
 
-export type ActiveTool = "compress" | "pdf-to-word" | "word-to-pdf";
+export type ActiveTool = "compress" | "pdf-to-word" | "word-to-pdf" | "merge";
 
 interface ToolContextValue {
   activeTool: ActiveTool;
