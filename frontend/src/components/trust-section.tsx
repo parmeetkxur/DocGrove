@@ -57,7 +57,7 @@ export function TrustSection() {
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="mx-auto flex min-h-[calc(100dvh-67px)] w-full max-w-7xl scroll-mt-[67px] flex-col justify-evenly px-4 pt-10 pb-8 sm:px-8 sm:py-6 [@media(max-height:650px)]:min-h-0"
+      className="mx-auto flex min-h-[calc(100dvh-67px)] w-full max-w-7xl scroll-mt-[67px] flex-col justify-evenly gap-6 px-4 pt-10 pb-12 sm:gap-5 sm:px-8 sm:py-6 [@media(max-height:650px)]:min-h-0"
     >
       <div className="text-center">
         <span className="inline-block border-[3px] border-ink bg-cream px-3 py-0.5 text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0_0_#12302B]">
@@ -113,7 +113,7 @@ export function TrustSection() {
       </div>
 
       {/* Compact Ephemeral Job Pipeline Strip */}
-      <div className="pixel-box paper-grain p-4 sm:p-5">
+      <div className="pixel-box paper-grain mt-2 p-4 sm:mt-0 sm:p-5">
         <p className="mb-3 text-center text-[11px] font-bold uppercase tracking-widest text-ink/70">
           How Every Request Flows
         </p>
