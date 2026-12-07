@@ -187,9 +187,17 @@ export function Footer() {
           </div>
 
           {/* Center: Copyright */}
-          <p className="text-center text-xs text-sage/85 sm:justify-self-center">
-            &copy; 2026 DocGrove. All rights reserved.
-          </p>
+          <div className="text-center sm:justify-self-center">
+            <p className="text-xs leading-snug text-sage/85">
+              <span className="inline-block align-middle font-sans text-[13px] leading-none">
+                &copy;
+              </span>{" "}
+              2026 DocGrove. All rights reserved.
+            </p>
+            <p className="mt-0.5 text-[11px] leading-snug text-sage/65">
+              Planted &amp; tended by Parmeet Kaur
+            </p>
+          </div>
 
           {/* Right: Feedback trigger */}
           <div className="sm:justify-self-end">
