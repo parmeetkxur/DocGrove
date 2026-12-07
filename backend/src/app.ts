@@ -29,6 +29,10 @@ export function createApp() {
     })
   );
 
+  app.get('/', (_req, res) => {
+    res.status(200).json({ status: 'ok', service: 'docgrove-backend' });
+  });
+
   app.use('/api', healthRouter);
   app.use('/api', compressRouter);
   app.use('/api', pdfToWordRouter);
