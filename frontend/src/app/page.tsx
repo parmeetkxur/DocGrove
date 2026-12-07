@@ -21,7 +21,7 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero with layered pixel sky, drifting clouds & forest clearing */}
-        <section className="relative flex flex-col overflow-x-clip pt-6 pb-0 md:min-h-[calc(100dvh-67px)] md:justify-between md:pt-4 [@media(max-height:650px)]:min-h-0">
+        <section className="relative flex min-h-[calc(100dvh-67px)] flex-col justify-between overflow-x-clip pt-4 pb-0 [@media(max-height:650px)]:min-h-0">
           {/* Drifting pixel clouds (scaled down on mobile so they frame the sky cleanly) */}
           <PixelCloud className="pointer-events-none absolute top-2 left-2 origin-top-left scale-[0.55] opacity-75 sm:top-5 sm:left-6 sm:scale-100 sm:opacity-90 animate-cloud-drift" />
           <PixelCloud className="pointer-events-none absolute top-3 right-2 origin-top-right scale-[0.5] opacity-70 md:top-8 md:right-10 md:scale-100 md:opacity-85 animate-cloud-drift-slow" />
@@ -46,28 +46,19 @@ export default function Home() {
             <PixelBird className="scale-75" />
           </div>
 
-          <div className="relative z-10 mx-auto mt-4 mb-5 max-w-3xl px-4 text-center sm:px-6 md:my-auto md:py-4">
+          <div className="relative z-10 mx-auto mt-6 mb-4 max-w-3xl px-4 text-center sm:px-6 md:my-auto md:py-4">
             <HeroHeading />
           </div>
 
           {/* Forest Clearing: flanking pines & central press crate anchored to bottom grass line */}
           <div className="relative w-full">
-            {/* Mobile-only small corner pines in open space above the crate */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none mx-auto flex max-w-2xl items-end justify-between px-6 pb-1 md:hidden"
-            >
-              <VoxelPine size="sm" className="pine-sway-target h-10 w-10 opacity-90" />
-              <VoxelPine size="sm" className="pine-sway-target h-9 w-9 opacity-85" />
-            </div>
-
             {/* Green pixel ground strip flush at the bottom edge of the first viewport */}
             <div
               className="pixel-grass-strip pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
               aria-hidden="true"
             />
 
-            <div className="relative z-10 mx-auto flex max-w-7xl items-end justify-center gap-6 px-4 pb-4 sm:px-8 sm:pb-5 md:gap-12 lg:gap-16">
+            <div className="relative z-10 mx-auto flex max-w-7xl items-end justify-center gap-6 px-4 pb-2 sm:px-8 md:pb-5 md:gap-12 lg:gap-16">
               {/* Left pines: spaced away from crate, resting on the grass line */}
               <div
                 aria-hidden="true"
@@ -89,6 +80,21 @@ export default function Home() {
               >
                 <VoxelPine size="sm" className="pine-sway-target" />
                 <VoxelPine size="lg" className="pine-sway-target hidden lg:block" />
+              </div>
+            </div>
+
+            {/* Mobile-only pines resting cleanly on the bottom grass/horizon line below the crate */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative z-10 mx-auto flex max-w-2xl items-end justify-between px-6 pb-4 md:hidden"
+            >
+              <div className="flex items-end gap-2">
+                <VoxelPine size="sm" className="pine-sway-target h-10 w-10" />
+                <VoxelPine size="sm" className="pine-sway-target h-7 w-7 opacity-85" />
+              </div>
+              <div className="flex items-end gap-2">
+                <VoxelPine size="sm" className="pine-sway-target h-7 w-7 opacity-85" />
+                <VoxelPine size="sm" className="pine-sway-target h-10 w-10" />
               </div>
             </div>
           </div>
