@@ -1122,7 +1122,7 @@ function PdfPressPanelInner({
                 />
                 <PixelCrate mode={isDragActive ? "open" : "idle"} size="md" />
 
-                <p className="mt-2 font-pixel text-2xl font-bold text-ink">
+                <p className="mt-2 font-pixel text-lg font-bold text-ink sm:text-2xl">
                   {isDragActive
                     ? "Drop it right into the press bed!"
                     : isMerge
@@ -1135,7 +1135,7 @@ function PdfPressPanelInner({
                             ? "Drop your Word (.docx) to convert"
                             : "Drop your PDF into the press crate"}
                 </p>
-                <p className="mt-1 text-xs text-ink/80 sm:text-sm">
+                <p className="mt-1 text-[11px] text-ink/80 sm:text-sm">
                   {isMerge
                     ? `2 to 20 PDF files up to ${MAX_FILE_SIZE_MB} MB each · Drag & drop or browse`
                     : isWordToPdf

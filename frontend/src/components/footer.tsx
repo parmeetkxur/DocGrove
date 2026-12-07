@@ -178,9 +178,9 @@ export function Footer() {
 
       <PixelWaterStrip />
       <div className="bg-ink text-cream">
-        <div className="grid w-full grid-cols-1 items-center gap-3 px-4 py-3.5 sm:grid-cols-3 sm:px-8">
+        <div className="grid w-full grid-cols-1 items-center gap-4 px-4 py-5 sm:grid-cols-3 sm:gap-3 sm:px-8 sm:py-3.5">
           {/* Left: Logo badge aligned with header left logo */}
-          <div className="justify-self-start">
+          <div className="justify-self-center sm:justify-self-start">
             <div className="inline-flex items-center bg-cream px-2.5 py-1 pixel-box">
               <DocGroveLogo />
             </div>
@@ -200,7 +200,7 @@ export function Footer() {
           </div>
 
           {/* Right: Feedback trigger */}
-          <div className="sm:justify-self-end">
+          <div className="justify-self-center sm:justify-self-end">
             <button
               type="button"
               onClick={() => {
