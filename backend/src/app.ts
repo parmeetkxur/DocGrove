@@ -7,6 +7,7 @@ import compressRouter from './routes/compress.route';
 import healthRouter from './routes/health.route';
 import mergeRouter from './routes/merge.route';
 import pdfToWordRouter from './routes/pdf-to-word.route';
+import splitRouter from './routes/split.route';
 import wordToPdfRouter from './routes/word-to-pdf.route';
 
 export function createApp() {
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/api', pdfToWordRouter);
   app.use('/api', wordToPdfRouter);
   app.use('/api', mergeRouter);
+  app.use('/api', splitRouter);
 
   app.use(errorHandler);
 

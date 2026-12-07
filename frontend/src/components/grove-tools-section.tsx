@@ -10,10 +10,10 @@ const AVAILABLE_TOOLS: ReadonlyArray<{ id: ActiveTool; title: string }> = [
   { id: "pdf-to-word", title: "PDF to Word" },
   { id: "word-to-pdf", title: "Word to PDF" },
   { id: "merge", title: "Merge" },
+  { id: "split", title: "Split" },
 ];
 
 const UPCOMING_TOOLS = [
-  "Split",
   "PDF to JPG",
   "JPG to PDF",
   "Strip Metadata",

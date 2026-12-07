@@ -7,6 +7,7 @@ const TOOL_HEADINGS = {
   "pdf-to-word": "Convert PDF to Word Without the Hassle.",
   "word-to-pdf": "Convert Word to PDF Without the Hassle.",
   merge: "Merge PDF Files Without the Hassle.",
+  split: "Split PDF Files Without the Hassle.",
 } as const;
 
 export function HeroHeading() {
