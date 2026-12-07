@@ -21,7 +21,7 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero with layered pixel sky, drifting clouds & forest clearing */}
-        <section className="relative flex min-h-[calc(100dvh-67px)] flex-col justify-between overflow-x-clip pt-4 pb-0 [@media(max-height:650px)]:min-h-0">
+        <section className="relative flex min-h-[calc(100dvh-67px)] flex-col justify-between overflow-x-clip pt-8 pb-0 md:pt-4 [@media(max-height:650px)]:min-h-0">
           {/* Drifting pixel clouds (scaled down on mobile so they frame the sky cleanly) */}
           <PixelCloud className="pointer-events-none absolute top-2 left-2 origin-top-left scale-[0.55] opacity-75 sm:top-5 sm:left-6 sm:scale-100 sm:opacity-90 animate-cloud-drift" />
           <PixelCloud className="pointer-events-none absolute top-3 right-2 origin-top-right scale-[0.5] opacity-70 md:top-8 md:right-10 md:scale-100 md:opacity-85 animate-cloud-drift-slow" />
@@ -46,7 +46,7 @@ export default function Home() {
             <PixelBird className="scale-75" />
           </div>
 
-          <div className="relative z-10 mx-auto mt-6 mb-4 max-w-3xl px-4 text-center sm:px-6 md:my-auto md:py-4">
+          <div className="relative z-10 mx-auto my-auto max-w-3xl px-4 pt-6 pb-4 text-center sm:px-6 md:py-4">
             <HeroHeading />
           </div>
 
@@ -86,7 +86,7 @@ export default function Home() {
             {/* Mobile-only pines resting cleanly on the bottom grass/horizon line below the crate */}
             <div
               aria-hidden="true"
-              className="pointer-events-none relative z-10 mx-auto flex max-w-2xl items-end justify-between px-6 pb-4 md:hidden"
+              className="pointer-events-none relative z-10 mx-auto flex max-w-2xl items-end justify-between px-6 pt-4 pb-6 md:hidden"
             >
               <div className="flex items-end gap-2">
                 <VoxelPine size="sm" className="pine-sway-target h-10 w-10" />

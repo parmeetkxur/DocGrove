@@ -473,7 +473,7 @@ function PdfPressPanelInner({
       data-drag-active={isDragActive ? "true" : "false"}
       className="relative z-10 w-full scroll-mt-[67px]"
     >
-      <div className="pixel-box-lg paper-grain flex min-h-[290px] flex-col justify-center p-4 sm:min-h-[320px] sm:p-6">
+      <div className="pixel-box-lg paper-grain flex min-h-[350px] flex-col justify-center p-4 sm:min-h-[320px] sm:p-6">
         {/* Uploading / Processing State: Crate Intake -> Juggle */}
         {isBusy ? (
           <div className="pixel-box flex flex-1 flex-col justify-center bg-sage/40 p-5 text-center sm:p-6">
@@ -1076,7 +1076,7 @@ function PdfPressPanelInner({
             {!(isMerge ? mergeFiles.length > 0 : selectedFile) ? (
               <div
                 {...getRootProps()}
-                className={`relative cursor-pointer border-[4px] p-6 text-center transition-colors sm:p-8 shadow-[inset_0_0_0_3px_rgba(18,48,43,0.12)] ${
+                className={`relative cursor-pointer border-[4px] px-5 py-10 text-center transition-colors sm:p-8 shadow-[inset_0_0_0_3px_rgba(18,48,43,0.12)] ${
                   isDragActive
                     ? "border-amber bg-amber-soft/45"
                     : validationError
