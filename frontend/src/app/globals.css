@@ -308,44 +308,50 @@
 @keyframes cardBirdBurst {
   0% {
     opacity: 0;
-    transform: translate(0px, 6px) scale(0.85);
+    transform: translate(0px, 2px) scale(0.85);
   }
-  18% {
+  15% {
     opacity: 1;
+    transform: translate(calc(var(--tx, 64px) * 0.18), -3px) scale(0.95);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--tx, 64px) * 0.52), calc(var(--ty, -18px) * 0.65)) scale(1);
   }
   75% {
-    opacity: 0.95;
+    opacity: 0.9;
+    transform: translate(calc(var(--tx, 64px) * 0.82), calc(var(--ty, -18px) * 0.45)) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--tx, 64px), var(--ty, -44px)) scale(1);
+    transform: translate(var(--tx, 64px), var(--ty, -18px)) scale(0.95);
   }
 }
 
 .animate-card-bird-burst {
-  animation: cardBirdBurst 1.85s ease-out forwards;
+  animation: cardBirdBurst 2s ease-out forwards;
 }
 
 @keyframes cardFireflyBurst {
   0% {
     opacity: 0;
-    transform: translate(0px, 4px) scale(0.7);
+    transform: translate(0px, 2px) scale(0.7);
   }
-  22% {
+  20% {
     opacity: 1;
-    transform: translate(calc(var(--tx, 24px) * 0.4), calc(var(--ty, -24px) * 0.4)) scale(1.1);
+    transform: translate(calc(var(--tx, 38px) * 0.35), calc(var(--ty, -16px) * 0.45)) scale(1.1);
   }
   70% {
     opacity: 0.9;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--tx, 24px), var(--ty, -24px)) scale(0.85);
+    transform: translate(var(--tx, 38px), var(--ty, -16px)) scale(0.85);
   }
 }
 
 .animate-card-firefly-burst {
-  animation: cardFireflyBurst 1.95s ease-out forwards;
+  animation: cardFireflyBurst 2.1s ease-out forwards;
 }
 
 @keyframes cardBirdFly1 {

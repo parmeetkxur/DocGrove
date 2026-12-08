@@ -62,35 +62,35 @@ interface FixedTrajectory {
 
 const CARD_BIRD_PATHS: ReadonlyArray<ReadonlyArray<FixedTrajectory>> = [
   [
-    { tx: 42, ty: -26, delay: 0, scale: 0.9, size: 2 },
-    { tx: 56, ty: -14, delay: 140, scale: 0.8, size: 2 },
-    { tx: 28, ty: -36, delay: 260, scale: 0.75, size: 2 },
+    { tx: 68, ty: -14, delay: 0, scale: 0.9, size: 2 },
+    { tx: 76, ty: -22, delay: 400, scale: 0.8, size: 2 },
+    { tx: 60, ty: -8, delay: 800, scale: 0.75, size: 2 },
   ],
   [
-    { tx: 46, ty: -24, delay: 0, scale: 0.9, size: 2 },
-    { tx: 32, ty: -34, delay: 160, scale: 0.8, size: 2 },
+    { tx: 72, ty: -16, delay: 0, scale: 0.9, size: 2 },
+    { tx: 64, ty: -10, delay: 420, scale: 0.8, size: 2 },
   ],
   [
-    { tx: 38, ty: -28, delay: 0, scale: 0.85, size: 2 },
-    { tx: 54, ty: -16, delay: 150, scale: 0.8, size: 2 },
-    { tx: 26, ty: -34, delay: 280, scale: 0.75, size: 2 },
+    { tx: 66, ty: -18, delay: 0, scale: 0.85, size: 2 },
+    { tx: 74, ty: -12, delay: 400, scale: 0.8, size: 2 },
+    { tx: 58, ty: -24, delay: 820, scale: 0.75, size: 2 },
   ],
 ];
 
 const CARD_FIREFLY_PATHS: ReadonlyArray<ReadonlyArray<FixedTrajectory>> = [
   [
-    { tx: 36, ty: -24, delay: 0, scale: 1, size: 3 },
-    { tx: 52, ty: -12, delay: 180, scale: 1, size: 2 },
-    { tx: 22, ty: -32, delay: 300, scale: 1, size: 2 },
+    { tx: 56, ty: -14, delay: 0, scale: 1, size: 3 },
+    { tx: 66, ty: -20, delay: 420, scale: 1, size: 2 },
+    { tx: 48, ty: -8, delay: 840, scale: 1, size: 2 },
   ],
   [
-    { tx: 42, ty: -22, delay: 0, scale: 1, size: 3 },
-    { tx: 26, ty: -30, delay: 200, scale: 1, size: 2 },
+    { tx: 60, ty: -16, delay: 0, scale: 1, size: 3 },
+    { tx: 50, ty: -10, delay: 440, scale: 1, size: 2 },
   ],
   [
-    { tx: 34, ty: -26, delay: 0, scale: 1, size: 3 },
-    { tx: 48, ty: -14, delay: 160, scale: 1, size: 2 },
-    { tx: 20, ty: -30, delay: 320, scale: 1, size: 2 },
+    { tx: 54, ty: -18, delay: 0, scale: 1, size: 3 },
+    { tx: 64, ty: -10, delay: 420, scale: 1, size: 2 },
+    { tx: 46, ty: -22, delay: 840, scale: 1, size: 2 },
   ],
 ];
 
@@ -131,7 +131,7 @@ export function TrustSection() {
         delete next[cardIndex];
         return next;
       });
-    }, 2350);
+    }, 3050);
   }, []);
 
   const handleCardLeave = useCallback((cardIndex: number) => {
@@ -182,14 +182,14 @@ export function TrustSection() {
               onMouseLeave={() => handleCardLeave(cardIndex)}
               className="group pixel-box pixel-studs paper-grain relative flex flex-col gap-3 overflow-visible p-6 sm:p-7 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1E3A2F]"
             >
-              {/* Fixed calm particles emerging from behind top-left icon badge (z-0 < z-10) */}
+              {/* Sequential particles emerging from right side of top-left icon badge (z-0 < z-10) */}
               {burstId
                 ? paths.map((p, idx) =>
                     isDark ? (
                       <span
                         key={`${burstId}-${idx}`}
                         aria-hidden="true"
-                        className="animate-card-firefly-burst pointer-events-none absolute top-8 left-9 z-0 block bg-[#FACC15] shadow-[0_0_8px_2px_rgba(254,240,138,0.85)]"
+                        className="animate-card-firefly-burst pointer-events-none absolute top-10 left-14 z-0 block bg-[#FACC15] shadow-[0_0_8px_2px_rgba(254,240,138,0.85)]"
                         style={
                           {
                             width: `${p.size}px`,
@@ -204,7 +204,7 @@ export function TrustSection() {
                       <div
                         key={`${burstId}-${idx}`}
                         aria-hidden="true"
-                        className="animate-card-bird-burst pointer-events-none absolute top-8 left-8 z-0 drop-shadow-[1px_1px_0_#F6F3E7]"
+                        className="animate-card-bird-burst pointer-events-none absolute top-10 left-14 z-0 drop-shadow-[1px_1px_0_#F6F3E7]"
                         style={
                           {
                             animationDelay: `${p.delay}ms`,
