@@ -177,7 +177,7 @@ export function Footer() {
       </div>
 
       <PixelWaterStrip />
-      <div className="bg-ink text-cream">
+      <div className="bg-[#12302B] text-[#F6F3E7]">
         <div className="grid w-full grid-cols-1 items-center gap-4 px-4 py-5 sm:grid-cols-3 sm:gap-3 sm:px-8 sm:py-3.5">
           {/* Left: Logo badge aligned with header left logo */}
           <div className="justify-self-center sm:justify-self-start">
@@ -188,13 +188,13 @@ export function Footer() {
 
           {/* Center: Copyright */}
           <div className="text-center sm:justify-self-center">
-            <p className="text-xs leading-snug text-sage/85">
+            <p className="text-xs leading-snug text-[#CDE0D8]">
               <span className="inline-block align-middle font-sans text-[13px] leading-none">
                 &copy;
               </span>{" "}
               2026 DocGrove. All rights reserved.
             </p>
-            <p className="mt-0.5 text-[11px] leading-snug text-sage/65">
+            <p className="mt-0.5 text-[11px] leading-snug text-[#B8CCC4]">
               Planted &amp; tended by Parmeet Kaur
             </p>
           </div>
