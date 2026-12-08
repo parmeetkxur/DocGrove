@@ -11,11 +11,11 @@ const AVAILABLE_TOOLS: ReadonlyArray<{ id: ActiveTool; title: string }> = [
   { id: "word-to-pdf", title: "Word to PDF" },
   { id: "merge", title: "Merge" },
   { id: "split", title: "Split" },
+  { id: "pdf-to-jpg", title: "PDF to JPG" },
 ];
 
 const UPCOMING_TOOLS = [
-  "PDF to JPG",
-  "JPG to PDF",
+  "Img to PDF",
   "Strip Metadata",
 ] as const;
 

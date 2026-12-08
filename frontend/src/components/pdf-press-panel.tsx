@@ -29,11 +29,13 @@ import { usePdfToWord } from "@/hooks/use-pdf-to-word";
 import { useWordToPdf } from "@/hooks/use-word-to-pdf";
 import { useMergePdf } from "@/hooks/use-merge-pdf";
 import { useSplitPdf } from "@/hooks/use-split-pdf";
+import { usePdfToJpg } from "@/hooks/use-pdf-to-jpg";
 import { buildCompressedFilename } from "@/lib/compress-api";
 import { buildWordFilename } from "@/lib/pdf-to-word-api";
 import { buildConvertedPdfFilename } from "@/lib/word-to-pdf-api";
 import { buildMergedPdfFilename } from "@/lib/merge-api";
 import { SplitMode, buildSplitFilename } from "@/lib/split-api";
+import { buildJpgZipFilename } from "@/lib/pdf-to-jpg-api";
 import { ActiveTool, useActiveTool } from "@/components/tool-context";
 import {
   CompressionLevel,
@@ -143,7 +145,9 @@ function PixelCrate({
               ? "DOCX → PDF"
               : variant === "merge"
                 ? "PDF + PDF"
-                : "PDF ✂ PAGES"}
+                : variant === "split"
+                  ? "PDF ✂ PAGES"
+                  : "PDF → JPG"}
         </span>
       )}
 
@@ -256,7 +260,9 @@ function PdfPressPanelInner({
   const isWordToPdf = activeTool === "word-to-pdf";
   const isMerge = activeTool === "merge";
   const isSplit = activeTool === "split";
-  const isConverterTool = isPdfToWord || isWordToPdf || isMerge || isSplit;
+  const isPdfToJpg = activeTool === "pdf-to-jpg";
+  const isConverterTool =
+    isPdfToWord || isWordToPdf || isMerge || isSplit || isPdfToJpg;
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
@@ -271,6 +277,7 @@ function PdfPressPanelInner({
   const wordToPdfHook = useWordToPdf();
   const mergeHook = useMergePdf();
   const splitHook = useSplitPdf();
+  const pdfToJpgHook = usePdfToJpg();
 
   const activeHook = isPdfToWord
     ? pdfToWordHook
@@ -280,7 +287,9 @@ function PdfPressPanelInner({
         ? mergeHook
         : isSplit
           ? splitHook
-          : compressHook;
+          : isPdfToJpg
+            ? pdfToJpgHook
+            : compressHook;
 
   const status = activeHook.status;
   const uploadProgress = activeHook.uploadProgress;
@@ -291,6 +300,7 @@ function PdfPressPanelInner({
   const convertedPdfResult = wordToPdfHook.result;
   const mergeResult = mergeHook.result;
   const splitResult = splitHook.result;
+  const jpgResult = pdfToJpgHook.result;
 
   const isBusy = status === "uploading" || status === "processing";
 
@@ -303,7 +313,15 @@ function PdfPressPanelInner({
     wordToPdfHook.reset();
     mergeHook.reset();
     splitHook.reset();
-  }, [compressHook, mergeHook, pdfToWordHook, splitHook, wordToPdfHook]);
+    pdfToJpgHook.reset();
+  }, [
+    compressHook,
+    mergeHook,
+    pdfToJpgHook,
+    pdfToWordHook,
+    splitHook,
+    wordToPdfHook,
+  ]);
 
   useEffect(() => {
     if (!isBusy) return;
@@ -326,6 +344,7 @@ function PdfPressPanelInner({
       wordToPdfHook.reset();
       mergeHook.reset();
       splitHook.reset();
+      pdfToJpgHook.reset();
 
       if (isMerge) {
         if (rejections.length > 0) {
@@ -393,6 +412,7 @@ function PdfPressPanelInner({
       isMerge,
       isWordToPdf,
       mergeHook,
+      pdfToJpgHook,
       pdfToWordHook,
       splitHook,
       validateSelectedFile,
@@ -457,6 +477,8 @@ function PdfPressPanelInner({
       void wordToPdfHook.startConversion(selectedFile);
     } else if (isSplit) {
       void splitHook.startSplit(selectedFile, splitMode, splitRanges);
+    } else if (isPdfToJpg) {
+      void pdfToJpgHook.startConversion(selectedFile);
     } else {
       void compressHook.startCompression(selectedFile, level);
     }
@@ -506,7 +528,9 @@ function PdfPressPanelInner({
                         ? "Converting PDF to Word (.docx)..."
                         : isWordToPdf
                           ? "Converting Word (.docx) to PDF..."
-                          : "Compressing with PyMuPDF + Ghostscript..."}
+                          : isPdfToJpg
+                            ? "Rendering PDF pages to JPG..."
+                            : "Compressing with PyMuPDF + Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {isMerge
@@ -556,7 +580,9 @@ function PdfPressPanelInner({
                             ? "Rebuilding paragraphs, tables & images..."
                             : isWordToPdf
                               ? "Paginating headings, tables & styles..."
-                              : "Crunching streams & images..."}
+                              : isPdfToJpg
+                                ? "Packaging crisp 150 DPI JPEGs..."
+                                : "Crunching streams & images..."}
                     </span>
                   </div>
                 </div>
@@ -573,6 +599,89 @@ function PdfPressPanelInner({
               <Button type="button" variant="outline" size="sm" onClick={handleCancel}>
                 Cancel
               </Button>
+            </div>
+          </div>
+        ) : isPdfToJpg && status === "success" && jpgResult ? (
+          <div className="animate-receipt-slide mx-auto w-full max-w-2xl">
+            <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
+              <div
+                aria-hidden="true"
+                className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
+              />
+              <div className="p-3 sm:p-3.5">
+                <div className="mb-0.5 flex justify-center">
+                  <PixelCrate mode="eject" size="sm" variant="pdf-to-jpg" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-1.5">
+                  <h2 className="font-pixel text-lg font-bold text-ink sm:text-xl">
+                    JPG Images Ready
+                  </h2>
+                  <span className="border-[3px] border-ink bg-pine px-2.5 py-0.5 font-pixel text-sm font-bold text-white shadow-[3px_3px_0_0_#12302B]">
+                    {jpgResult.pageCount} JPG{jpgResult.pageCount === 1 ? "" : "S"}
+                  </span>
+                </div>
+
+                <p className="mt-1 truncate text-[11px] font-bold text-ink/80">
+                  FILE: {buildJpgZipFilename(jpgResult.originalName)} ·{" "}
+                  {jpgResult.pageCount}{" "}
+                  {jpgResult.pageCount === 1 ? "page" : "pages"}
+                </p>
+
+                <div className="mt-2 grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Original PDF
+                    </span>
+                    <PixelPaperStack variant="tall" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(jpgResult.originalSize)}
+                    </p>
+                  </div>
+
+                  <ArrowRight
+                    className="mx-auto h-4 w-4 rotate-90 text-ink sm:rotate-0"
+                    aria-hidden="true"
+                  />
+
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      JPG Archive (.zip)
+                    </span>
+                    <PixelPaperStack variant="compact" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(jpgResult.convertedSize)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-between">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() =>
+                      triggerBlobDownload(
+                        jpgResult.blob,
+                        buildJpgZipFilename(jpgResult.originalName)
+                      )
+                    }
+                    className="w-full font-pixel text-base sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download JPGs (.zip)
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-bold text-ink/80 underline-offset-4 hover:text-coral-dark hover:underline"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Convert Another
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         ) : isSplit && status === "success" && splitResult ? (
@@ -1129,11 +1238,13 @@ function PdfPressPanelInner({
                       ? "Drop PDFs to merge in order"
                       : isSplit
                         ? "Drop your PDF to split pages"
-                        : isPdfToWord
-                          ? "Drop your PDF to convert to Word"
-                          : isWordToPdf
-                            ? "Drop your Word (.docx) to convert"
-                            : "Drop your PDF into the press crate"}
+                        : isPdfToJpg
+                          ? "Drop your PDF to export JPGs"
+                          : isPdfToWord
+                            ? "Drop your PDF to convert to Word"
+                            : isWordToPdf
+                              ? "Drop your Word (.docx) to convert"
+                              : "Drop your PDF into the press crate"}
                 </p>
                 <p className="mt-1 text-[11px] text-ink/80 sm:text-sm">
                   {isMerge
@@ -1473,11 +1584,13 @@ function PdfPressPanelInner({
                         ? splitMode === "all"
                           ? "Split All Pages"
                           : "Extract Pages"
-                        : isPdfToWord
-                          ? "Convert to Word (.docx)"
-                          : isWordToPdf
-                            ? "Convert to PDF"
-                            : "Compress PDF"}
+                        : isPdfToJpg
+                          ? "Convert to JPGs (.zip)"
+                          : isPdfToWord
+                            ? "Convert to Word (.docx)"
+                            : isWordToPdf
+                              ? "Convert to PDF"
+                              : "Compress PDF"}
                   </Button>
                 </div>
               </div>
