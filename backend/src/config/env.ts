@@ -43,7 +43,7 @@ export const env = {
   port: Number(process.env.PORT) || 4000,
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),
   pythonBinary: process.env.PYTHON_BINARY || resolveDefaultPythonBinary(),
-  maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 50,
+  maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 25,
   compressionTimeoutMs: Number(process.env.COMPRESSION_TIMEOUT_MS) || 180_000,
   maxConcurrentJobs: Number(process.env.MAX_CONCURRENT_JOBS) || 2,
 };

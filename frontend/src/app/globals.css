@@ -563,14 +563,27 @@ main:has([data-drag-active="true"]) .pine-sway-target {
   animation: lanternFlicker 0.9s steps(2) infinite;
 }
 
-.lantern-glow-aura {
-  background: radial-gradient(circle, rgba(253, 230, 138, 0.48) 0%, rgba(245, 158, 11, 0.22) 45%, rgba(245, 158, 11, 0) 72%);
-  transition: transform 250ms ease, opacity 250ms ease;
+.lantern-pixel-halo {
+  transform-origin: center;
+  transition: transform 250ms steps(2), opacity 250ms ease;
 }
 
-main:has([data-drag-active="true"]) .lantern-glow-aura {
-  transform: scale(1.35);
+main:has([data-drag-active="true"]) .lantern-pixel-halo {
+  transform: scale(1.22);
   opacity: 1;
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 3.2s steps(2) infinite;
 }
 
 @keyframes fireflyFloat {
@@ -631,6 +644,7 @@ main:has([data-drag-active="true"]) .lantern-glow-aura {
   .animate-lid-eject,
   .animate-doc-throw-out,
   .animate-lantern-flicker,
+  .animate-star-twinkle,
   .animate-firefly,
   main:has([data-drag-active="true"]) .pine-sway-target {
     animation: none !important;

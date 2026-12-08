@@ -388,8 +388,8 @@ function PdfPressPanelInner({
             err ||
               first.errors[0]?.message ||
               (isImgToPdf
-                ? "Please choose up to 20 images (max 50 MB each)."
-                : "Please choose up to 20 PDF files (max 50 MB each).")
+                ? `Please choose up to 20 images (max ${MAX_FILE_SIZE_MB} MB each).`
+                : `Please choose up to 20 PDF files (max ${MAX_FILE_SIZE_MB} MB each).`)
           );
           return;
         }
@@ -425,8 +425,8 @@ function PdfPressPanelInner({
           err ||
             first.errors[0]?.message ||
             (isWordToPdf
-              ? "Unsupported file. Please choose a .docx up to 50 MB."
-              : "Unsupported file. Please choose a PDF up to 50 MB.")
+              ? `Unsupported file. Please choose a .docx up to ${MAX_FILE_SIZE_MB} MB.`
+              : `Unsupported file. Please choose a PDF up to ${MAX_FILE_SIZE_MB} MB.`)
         );
         return;
       }

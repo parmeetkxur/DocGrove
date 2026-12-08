@@ -2,7 +2,7 @@ import { ShieldCheck, Trash2, LockKeyhole, ArrowRight } from "lucide-react";
 import { PixelBird } from "@/components/pixel-art";
 
 const PIPELINE_STEPS = [
-  { step: "01", label: "UUID Upload", detail: "50 MB cap · .pdf" },
+  { step: "01", label: "UUID Upload", detail: "25 MB cap · .pdf" },
   { step: "02", label: "Magic Bytes", detail: "Checks %PDF-" },
   { step: "03", label: "PyMuPDF + GS", detail: "Lossless · /ebook · /screen" },
   { step: "04", label: "Auto-Delete", detail: "Unlinked on close" },

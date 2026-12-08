@@ -383,8 +383,8 @@ describe('DocGrove API — PyMuPDF Compression, Quality & Security', () => {
     await assertUploadsClean();
   });
 
-  it('rejects oversized (>50 MB) file with 413 FILE_TOO_LARGE and cleans uploads/', async () => {
-    const oversized = Buffer.alloc(51 * 1024 * 1024);
+  it('rejects oversized (>25 MB) file with 413 FILE_TOO_LARGE and cleans uploads/', async () => {
+    const oversized = Buffer.alloc(26 * 1024 * 1024);
     Buffer.from('%PDF-1.4\n').copy(oversized, 0);
     const res = await postCompress(baseUrl, oversized, 'huge.pdf');
     assert.equal(res.status, 413);

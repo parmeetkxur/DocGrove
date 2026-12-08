@@ -360,15 +360,46 @@ export function PixelMoonIcon({ className = "" }: { className?: string }) {
       aria-hidden="true"
       className={className}
     >
-      <rect x="6" y="2" width="5" height="2" fill="#FDE68A" />
-      <rect x="4" y="4" width="4" height="2" fill="#FDE68A" />
-      <rect x="3" y="6" width="4" height="4" fill="#FDE68A" />
-      <rect x="4" y="10" width="4" height="2" fill="#FDE68A" />
-      <rect x="6" y="12" width="5" height="2" fill="#FDE68A" />
-      <rect x="11" y="11" width="2" height="2" fill="#F59E0B" />
+      <rect x="6" y="2" width="5" height="2" fill="#1A2628" />
+      <rect x="4" y="4" width="4" height="2" fill="#1A2628" />
+      <rect x="3" y="6" width="4" height="4" fill="#1A2628" />
+      <rect x="4" y="10" width="4" height="2" fill="#1A2628" />
+      <rect x="6" y="12" width="5" height="2" fill="#1A2628" />
+      <rect x="11" y="11" width="2" height="2" fill="#2E4347" />
       {/* Tiny pixel star */}
-      <rect x="12" y="4" width="2" height="2" fill="#FDE68A" />
+      <rect x="12" y="4" width="2" height="2" fill="#1A2628" />
     </svg>
+  );
+}
+
+export function PixelNightMoon() {
+  return (
+    <div
+      aria-hidden="true"
+      className="night-layer pointer-events-none absolute top-5 right-6 z-0 sm:top-8 sm:right-14"
+    >
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 16 16"
+        shapeRendering="crispEdges"
+        className="overflow-visible"
+      >
+        {/* Stepped pixel outer glow */}
+        <rect x="5" y="0" width="6" height="1" fill="#F6F3EB" opacity="0.14" />
+        <rect x="3" y="1" width="10" height="1" fill="#F6F3EB" opacity="0.14" />
+        <rect x="1" y="3" width="2" height="10" fill="#F6F3EB" opacity="0.14" />
+        <rect x="3" y="14" width="10" height="1" fill="#F6F3EB" opacity="0.14" />
+        <rect x="5" y="15" width="6" height="1" fill="#F6F3EB" opacity="0.14" />
+        {/* Crescent moon body */}
+        <rect x="6" y="2" width="5" height="2" fill="#F6F3EB" />
+        <rect x="4" y="4" width="4" height="2" fill="#F6F3EB" />
+        <rect x="3" y="6" width="4" height="4" fill="#F6F3EB" />
+        <rect x="4" y="10" width="4" height="2" fill="#F6F3EB" />
+        <rect x="6" y="12" width="5" height="2" fill="#F6F3EB" />
+        <rect x="11" y="11" width="2" height="2" fill="#EAE6DC" />
+      </svg>
+    </div>
   );
 }
 
@@ -378,88 +409,146 @@ export function PixelLantern({ className = "" }: { className?: string }) {
       aria-hidden="true"
       className={`relative flex flex-col items-center ${className}`}
     >
-      {/* Warm amber radial glow */}
-      <div className="lantern-glow-aura pointer-events-none absolute -top-4 h-24 w-24 rounded-full" />
       <svg
-        width="36"
-        height="52"
-        viewBox="0 0 14 20"
+        width="40"
+        height="72"
+        viewBox="0 0 20 36"
         shapeRendering="crispEdges"
         className="relative z-10 overflow-visible"
       >
+        {/* Stepped concentric pixel-art amber halos */}
+        <g className="lantern-pixel-halo">
+          {/* Outer pixel halo */}
+          <rect x="5" y="1" width="10" height="1" fill="#F59E0B" opacity="0.14" />
+          <rect x="3" y="2" width="14" height="1" fill="#F59E0B" opacity="0.14" />
+          <rect x="1" y="3" width="18" height="10" fill="#F59E0B" opacity="0.12" />
+          <rect x="3" y="13" width="14" height="1" fill="#F59E0B" opacity="0.14" />
+          <rect x="5" y="14" width="10" height="1" fill="#F59E0B" opacity="0.14" />
+          {/* Inner pixel halo */}
+          <rect x="5" y="3" width="10" height="9" fill="#FDE68A" opacity="0.22" />
+          <rect x="4" y="5" width="12" height="5" fill="#FDE68A" opacity="0.22" />
+        </g>
+
         {/* Cap & ring */}
-        <rect x="6" y="0" width="2" height="1" fill="#2E4347" />
-        <rect x="4" y="1" width="6" height="2" fill="#0B1314" />
-        <rect x="3" y="3" width="8" height="1" fill="#2E4347" />
+        <rect x="9" y="2" width="2" height="1" fill="#2E4347" />
+        <rect x="7" y="3" width="6" height="2" fill="#0B1314" />
+        <rect x="6" y="5" width="8" height="1" fill="#2E4347" />
         {/* Lantern glass frame */}
-        <rect x="3" y="4" width="1" height="7" fill="#0B1314" />
-        <rect x="10" y="4" width="1" height="7" fill="#0B1314" />
-        <rect x="4" y="4" width="6" height="7" fill="#78350F" opacity="0.55" />
+        <rect x="6" y="6" width="1" height="7" fill="#0B1314" />
+        <rect x="13" y="6" width="1" height="7" fill="#0B1314" />
+        <rect x="7" y="6" width="6" height="7" fill="#78350F" opacity="0.6" />
         {/* 2-frame flickering pixel flame */}
         <g className="animate-lantern-flicker">
-          <rect x="5" y="5" width="4" height="5" fill="#F59E0B" />
-          <rect x="6" y="6" width="2" height="3" fill="#FDE68A" />
-          <rect x="6" y="5" width="2" height="1" fill="#FEF3C7" />
+          <rect x="8" y="7" width="4" height="5" fill="#F59E0B" />
+          <rect x="9" y="8" width="2" height="3" fill="#FDE68A" />
+          <rect x="9" y="7" width="2" height="1" fill="#FEF3C7" />
         </g>
         {/* Lantern base */}
-        <rect x="3" y="11" width="8" height="1" fill="#2E4347" />
-        <rect x="4" y="12" width="6" height="1" fill="#0B1314" />
-        {/* Wooden post anchored to grass */}
-        <rect x="6" y="13" width="2" height="6" fill="#3B2922" />
-        <rect x="5" y="18" width="4" height="2" fill="#1C2E28" />
+        <rect x="6" y="13" width="8" height="1" fill="#2E4347" />
+        <rect x="7" y="14" width="6" height="1" fill="#0B1314" />
+        {/* Wooden post (~20px tall) anchored to grass */}
+        <rect x="8" y="15" width="4" height="1" fill="#2E4347" />
+        <rect x="9" y="16" width="2" height="18" fill="#5A3A29" />
+        <rect x="10" y="16" width="1" height="18" fill="#3B251A" />
+        <rect x="8" y="34" width="4" height="2" fill="#1C2E28" />
       </svg>
     </div>
   );
 }
 
-const STARS: ReadonlyArray<{ top: string; left: string; size: number; opacity: string }> = [
-  { top: "10%", left: "8%", size: 2, opacity: "opacity-80" },
-  { top: "18%", left: "16%", size: 3, opacity: "opacity-65" },
-  { top: "8%", left: "34%", size: 2, opacity: "opacity-75" },
-  { top: "14%", left: "62%", size: 2, opacity: "opacity-70" },
-  { top: "9%", left: "78%", size: 3, opacity: "opacity-85" },
-  { top: "22%", left: "88%", size: 2, opacity: "opacity-60" },
-  { top: "26%", left: "26%", size: 2, opacity: "opacity-55" },
-  { top: "20%", left: "72%", size: 2, opacity: "opacity-70" },
+const STARS: ReadonlyArray<{
+  top: string;
+  left: string;
+  kind: "dot" | "cross";
+  delay: string;
+  opacity: string;
+}> = [
+  { top: "6%", left: "6%", kind: "dot", delay: "0s", opacity: "opacity-80" },
+  { top: "14%", left: "11%", kind: "cross", delay: "0.7s", opacity: "opacity-85" },
+  { top: "9%", left: "19%", kind: "dot", delay: "1.4s", opacity: "opacity-65" },
+  { top: "21%", left: "15%", kind: "dot", delay: "2.1s", opacity: "opacity-60" },
+  { top: "7%", left: "28%", kind: "dot", delay: "0.4s", opacity: "opacity-75" },
+  { top: "17%", left: "26%", kind: "cross", delay: "1.8s", opacity: "opacity-75" },
+  { top: "11%", left: "36%", kind: "dot", delay: "1.1s", opacity: "opacity-70" },
+  { top: "5%", left: "44%", kind: "dot", delay: "2.6s", opacity: "opacity-65" },
+  { top: "15%", left: "49%", kind: "dot", delay: "0.9s", opacity: "opacity-60" },
+  { top: "8%", left: "56%", kind: "cross", delay: "1.6s", opacity: "opacity-85" },
+  { top: "19%", left: "61%", kind: "dot", delay: "0.2s", opacity: "opacity-70" },
+  { top: "12%", left: "67%", kind: "dot", delay: "2.3s", opacity: "opacity-75" },
+  { top: "6%", left: "73%", kind: "dot", delay: "1.3s", opacity: "opacity-80" },
+  { top: "22%", left: "71%", kind: "dot", delay: "0.5s", opacity: "opacity-55" },
+  { top: "15%", left: "80%", kind: "cross", delay: "2.0s", opacity: "opacity-85" },
+  { top: "8%", left: "87%", kind: "dot", delay: "0.8s", opacity: "opacity-70" },
+  { top: "25%", left: "92%", kind: "dot", delay: "1.5s", opacity: "opacity-65" },
+  { top: "27%", left: "8%", kind: "dot", delay: "2.4s", opacity: "opacity-55" },
+  { top: "24%", left: "39%", kind: "dot", delay: "1.0s", opacity: "opacity-55" },
+  { top: "28%", left: "64%", kind: "dot", delay: "1.9s", opacity: "opacity-55" },
+  { top: "18%", left: "94%", kind: "dot", delay: "0.3s", opacity: "opacity-70" },
+  { top: "11%", left: "93%", kind: "dot", delay: "2.7s", opacity: "opacity-60" },
 ];
 
 export function PixelStars() {
   return (
     <div aria-hidden="true" className="night-layer pointer-events-none absolute inset-0">
-      {STARS.map((star, idx) => (
-        <span
-          key={idx}
-          className={`absolute block bg-[#EAE6DC] ${star.opacity}`}
-          style={{
-            top: star.top,
-            left: star.left,
-            width: `${star.size}px`,
-            height: `${star.size}px`,
-          }}
-        />
-      ))}
+      {STARS.map((star, idx) =>
+        star.kind === "cross" ? (
+          <svg
+            key={idx}
+            width="6"
+            height="6"
+            viewBox="0 0 3 3"
+            shapeRendering="crispEdges"
+            className={`animate-star-twinkle absolute ${star.opacity}`}
+            style={{ top: star.top, left: star.left, animationDelay: star.delay }}
+          >
+            <rect x="1" y="0" width="1" height="3" fill="#EAE6DC" />
+            <rect x="0" y="1" width="3" height="1" fill="#EAE6DC" />
+          </svg>
+        ) : (
+          <span
+            key={idx}
+            className={`animate-star-twinkle absolute block h-[2px] w-[2px] bg-[#EAE6DC] ${star.opacity}`}
+            style={{
+              top: star.top,
+              left: star.left,
+              animationDelay: star.delay,
+            }}
+          />
+        )
+      )}
     </div>
   );
 }
 
-const FIREFLIES: ReadonlyArray<{ top: string; left: string; delay: string }> = [
-  { top: "16%", left: "20%", delay: "0s" },
-  { top: "24%", left: "32%", delay: "1.1s" },
-  { top: "14%", left: "54%", delay: "2.2s" },
-  { top: "22%", left: "74%", delay: "0.7s" },
-  { top: "28%", left: "83%", delay: "1.8s" },
+const FIREFLIES: ReadonlyArray<{
+  top: string;
+  left: string;
+  size: number;
+  delay: string;
+}> = [
+  { top: "62%", left: "9%", size: 3, delay: "0s" },
+  { top: "74%", left: "14%", size: 2, delay: "1.2s" },
+  { top: "54%", left: "21%", size: 3, delay: "2.1s" },
+  { top: "82%", left: "25%", size: 2, delay: "0.6s" },
+  { top: "30%", left: "34%", size: 2, delay: "1.7s" },
+  { top: "26%", left: "68%", size: 2, delay: "0.9s" },
+  { top: "58%", left: "78%", size: 3, delay: "2.4s" },
+  { top: "76%", left: "84%", size: 2, delay: "0.4s" },
+  { top: "66%", left: "91%", size: 3, delay: "1.5s" },
 ];
 
 export function PixelFireflies() {
   return (
-    <div aria-hidden="true" className="night-layer pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className="night-layer pointer-events-none absolute inset-0 z-20">
       {FIREFLIES.map((ff, idx) => (
         <span
           key={idx}
-          className="animate-firefly absolute block h-[2px] w-[2px] bg-[#FDE68A] shadow-[0_0_6px_1px_rgba(245,158,11,0.75)]"
+          className="animate-firefly absolute block bg-[#FACC15] shadow-[0_0_6px_2px_rgba(250,204,21,0.75)]"
           style={{
             top: ff.top,
             left: ff.left,
+            width: `${ff.size}px`,
+            height: `${ff.size}px`,
             animationDelay: ff.delay,
           }}
         />
