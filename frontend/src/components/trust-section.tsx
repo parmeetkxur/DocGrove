@@ -131,7 +131,7 @@ export function TrustSection() {
         ...spawned,
       ]);
 
-      const cleanupMs = isDark ? 1750 : 2250;
+      const cleanupMs = isDark ? 3200 : 3400;
       const timerId = window.setTimeout(() => {
         const ids = new Set(spawned.map((s) => s.id));
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));

@@ -323,7 +323,7 @@
 }
 
 .animate-card-bird-burst {
-  animation: cardBirdBurst 2.1s steps(12) forwards;
+  animation: cardBirdBurst 3.2s steps(18) forwards;
 }
 
 @keyframes cardFireflyBurst {
@@ -345,7 +345,7 @@
 }
 
 .animate-card-firefly-burst {
-  animation: cardFireflyBurst 1.6s ease-out forwards;
+  animation: cardFireflyBurst 3s ease-out forwards;
 }
 
 @keyframes cardBirdFly1 {
@@ -513,12 +513,12 @@
 }
 
 .animate-bird-glide {
-  animation: birdGlide 14s steps(16) infinite;
+  animation: birdGlide 24s steps(24) infinite;
 }
 
 .animate-bird-flap {
   transform-origin: center;
-  animation: birdFlap 0.9s steps(2) infinite;
+  animation: birdFlap 1.35s steps(2) infinite;
 }
 
 .group:hover .animate-card-bird-1 {
@@ -673,7 +673,7 @@ main:has([data-drag-active="true"]) .lantern-pixel-halo {
 }
 
 .animate-firefly {
-  animation: fireflyFloat 5.5s steps(8) infinite;
+  animation: fireflyFloat 9.5s steps(12) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
