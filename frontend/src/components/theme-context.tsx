@@ -5,12 +5,13 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 export type ThemeMode = "light" | "dark";
 
 const STORAGE_KEY = "docgrove-theme";
+const THEME_EVENT = "docgrove-theme-change";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -20,7 +21,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function readInitialTheme(): ThemeMode {
+function getClientThemeSnapshot(): ThemeMode {
   if (typeof document !== "undefined") {
     const attr = document.documentElement.getAttribute("data-theme");
     if (attr === "dark" || attr === "light") return attr;
@@ -39,11 +40,27 @@ function readInitialTheme(): ThemeMode {
   return "light";
 }
 
+function getServerThemeSnapshot(): ThemeMode {
+  return "light";
+}
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme);
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getClientThemeSnapshot,
+    getServerThemeSnapshot
+  );
 
   const applyTheme = useCallback((next: ThemeMode, persist: boolean) => {
-    setThemeState(next);
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("data-theme", next);
     }
@@ -54,10 +71,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         // Ignore storage errors
       }
     }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(THEME_EVENT));
+    }
   }, []);
 
   useEffect(() => {
-    const initial = readInitialTheme();
+    const initial = getClientThemeSnapshot();
     document.documentElement.setAttribute("data-theme", initial);
 
     const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
