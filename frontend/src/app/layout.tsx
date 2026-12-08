@@ -25,9 +25,9 @@ const THEME_INIT_SCRIPT = `
 (function() {
   try {
     var saved = localStorage.getItem('docgrove-theme');
-    var theme = (saved === 'dark' || saved === 'light')
-      ? saved
-      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var hour = new Date().getHours();
+    var byTime = (hour >= 19 || hour < 6) ? 'dark' : 'light';
+    var theme = (saved === 'dark' || saved === 'light') ? saved : byTime;
     document.documentElement.setAttribute('data-theme', theme);
   } catch (e) {}
 })();

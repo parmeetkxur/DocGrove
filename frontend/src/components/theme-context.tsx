@@ -21,6 +21,11 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function getThemeByLocalTime(): ThemeMode {
+  const hour = new Date().getHours();
+  return hour >= 19 || hour < 6 ? "dark" : "light";
+}
+
 function getClientThemeSnapshot(): ThemeMode {
   if (typeof document !== "undefined") {
     const attr = document.documentElement.getAttribute("data-theme");
@@ -33,9 +38,7 @@ function getClientThemeSnapshot(): ThemeMode {
     } catch {
       // Ignore storage errors
     }
-    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    }
+    return getThemeByLocalTime();
   }
   return "light";
 }
@@ -79,20 +82,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const initial = getClientThemeSnapshot();
     document.documentElement.setAttribute("data-theme", initial);
-
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    if (!mq) return;
-    const onSystemChange = (e: MediaQueryListEvent) => {
-      try {
-        if (window.localStorage.getItem(STORAGE_KEY)) return;
-      } catch {
-        // Ignore
-      }
-      applyTheme(e.matches ? "dark" : "light", false);
-    };
-    mq.addEventListener("change", onSystemChange);
-    return () => mq.removeEventListener("change", onSystemChange);
-  }, [applyTheme]);
+  }, []);
 
   const setTheme = useCallback(
     (next: ThemeMode) => applyTheme(next, true),
