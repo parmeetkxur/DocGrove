@@ -372,37 +372,6 @@ export function PixelMoonIcon({ className = "" }: { className?: string }) {
   );
 }
 
-export function PixelNightMoon() {
-  return (
-    <div
-      aria-hidden="true"
-      className="night-layer pointer-events-none absolute top-5 right-6 z-0 sm:top-8 sm:right-14"
-    >
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 16 16"
-        shapeRendering="crispEdges"
-        className="overflow-visible"
-      >
-        {/* Stepped pixel outer glow */}
-        <rect x="5" y="0" width="6" height="1" fill="#F6F3EB" opacity="0.14" />
-        <rect x="3" y="1" width="10" height="1" fill="#F6F3EB" opacity="0.14" />
-        <rect x="1" y="3" width="2" height="10" fill="#F6F3EB" opacity="0.14" />
-        <rect x="3" y="14" width="10" height="1" fill="#F6F3EB" opacity="0.14" />
-        <rect x="5" y="15" width="6" height="1" fill="#F6F3EB" opacity="0.14" />
-        {/* Crescent moon body */}
-        <rect x="6" y="2" width="5" height="2" fill="#F6F3EB" />
-        <rect x="4" y="4" width="4" height="2" fill="#F6F3EB" />
-        <rect x="3" y="6" width="4" height="4" fill="#F6F3EB" />
-        <rect x="4" y="10" width="4" height="2" fill="#F6F3EB" />
-        <rect x="6" y="12" width="5" height="2" fill="#F6F3EB" />
-        <rect x="11" y="11" width="2" height="2" fill="#EAE6DC" />
-      </svg>
-    </div>
-  );
-}
-
 export function PixelLantern({ className = "" }: { className?: string }) {
   return (
     <div

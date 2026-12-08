@@ -4,7 +4,6 @@ import {
   PixelCloud,
   PixelFireflies,
   PixelLantern,
-  PixelNightMoon,
   PixelStars,
   VoxelPine,
 } from "@/components/pixel-art";
@@ -26,9 +25,8 @@ export default function Home() {
       <main className="flex-1">
         {/* Hero with layered pixel sky, drifting clouds & forest clearing */}
         <section className="relative flex min-h-[calc(100dvh-67px)] flex-col justify-between overflow-x-clip pt-8 pb-0 md:pt-4 [@media(max-height:650px)]:min-h-0">
-          {/* Night sky stars, crescent moon & drifting fireflies (fade in on dark mode) */}
+          {/* Night sky stars & drifting fireflies (fade in on dark mode) */}
           <PixelStars />
-          <PixelNightMoon />
           <PixelFireflies />
 
           {/* Drifting pixel clouds (exit outward & fade in dark mode) */}
