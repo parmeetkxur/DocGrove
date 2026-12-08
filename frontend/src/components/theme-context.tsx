@@ -33,7 +33,7 @@ function getClientThemeSnapshot(): ThemeMode {
   }
   if (typeof window !== "undefined") {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = window.sessionStorage.getItem(STORAGE_KEY);
       if (saved === "dark" || saved === "light") return saved;
     } catch {
       // Ignore storage errors
@@ -69,7 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     if (persist && typeof window !== "undefined") {
       try {
-        window.localStorage.setItem(STORAGE_KEY, next);
+        window.sessionStorage.setItem(STORAGE_KEY, next);
       } catch {
         // Ignore storage errors
       }

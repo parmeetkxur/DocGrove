@@ -24,7 +24,8 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    var saved = localStorage.getItem('docgrove-theme');
+    localStorage.removeItem('docgrove-theme');
+    var saved = sessionStorage.getItem('docgrove-theme');
     var hour = new Date().getHours();
     var byTime = (hour >= 19 || hour < 6) ? 'dark' : 'light';
     var theme = (saved === 'dark' || saved === 'light') ? saved : byTime;
