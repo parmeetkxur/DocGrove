@@ -78,7 +78,7 @@ const LEVELS: ReadonlyArray<{
     subdesc: "Good visual quality",
     badge: "Popular",
     accentClass: "border-amber hover:bg-amber-soft/45",
-    selectedClass: "bg-amber text-ink border-ink",
+    selectedClass: "bg-amber text-[#12302B] border-ink",
     icon: "recommended",
   },
   {
@@ -1777,24 +1777,24 @@ function PdfPressPanelInner({
                             role="radio"
                             aria-checked={selected}
                             onClick={() => setLevel(lvl.id)}
-                            className={`pixel-btn cursor-pointer px-3.5 py-2.5 text-left ${
+                            className={`pixel-btn min-w-0 cursor-pointer overflow-hidden px-3 py-2.5 text-left ${
                               selected
                                 ? lvl.selectedClass
                                 : `bg-cream text-ink ${lvl.accentClass}`
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <div className="flex min-w-0 items-center gap-1.5">
                                 {lvl.icon === "low" && (
-                                  <PixelDocStack className="h-5 w-5 shrink-0" />
+                                  <PixelDocStack className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                                 )}
                                 {lvl.icon === "recommended" && (
-                                  <PixelSproutStar className="h-5 w-5 shrink-0" />
+                                  <PixelSproutStar className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                                 )}
                                 {lvl.icon === "high" && (
-                                  <PixelSingleSheet className="h-5 w-5 shrink-0" />
+                                  <PixelSingleSheet className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                                 )}
-                                <span className="font-pixel text-lg font-bold">
+                                <span className="truncate font-pixel text-base font-bold">
                                   {lvl.label}
                                 </span>
                               </div>
@@ -1802,7 +1802,7 @@ function PdfPressPanelInner({
                                 <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                               ) : (
                                 <span
-                                  className={`border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                  className={`shrink-0 border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                                     lvl.id === "recommended"
                                       ? "bg-amber-soft text-ink"
                                       : "bg-sage/60 text-ink"
@@ -1816,8 +1816,8 @@ function PdfPressPanelInner({
                               className={`mt-1.5 text-xs leading-snug ${
                                 selected
                                   ? lvl.id === "recommended"
-                                    ? "text-ink/85"
-                                    : "text-cream/90"
+                                    ? "text-[#12302B]/85"
+                                    : "text-white/90"
                                   : "text-ink/75"
                               }`}
                             >
