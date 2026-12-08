@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DocGroveLogo } from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
 import { useActiveTool } from "@/components/tool-context";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Navbar() {
   const { setActiveTool } = useActiveTool();
@@ -44,11 +45,14 @@ export function Navbar() {
           </a>
         </div>
 
-        <a href="#top" onClick={() => setActiveTool("compress")}>
-          <Button size="sm" className="sm:h-10 sm:px-4 sm:text-sm">
-            Compress a PDF
-          </Button>
-        </a>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+          <a href="#top" onClick={() => setActiveTool("compress")}>
+            <Button size="sm" className="sm:h-10 sm:px-4 sm:text-sm">
+              Compress a PDF
+            </Button>
+          </a>
+        </div>
       </nav>
     </header>
   );
