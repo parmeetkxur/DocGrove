@@ -9,7 +9,8 @@ export type ActiveTool =
   | "merge"
   | "split"
   | "pdf-to-jpg"
-  | "img-to-pdf";
+  | "img-to-pdf"
+  | "strip-metadata";
 
 interface ToolContextValue {
   activeTool: ActiveTool;

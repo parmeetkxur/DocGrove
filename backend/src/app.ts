@@ -10,6 +10,7 @@ import mergeRouter from './routes/merge.route';
 import pdfToJpgRouter from './routes/pdf-to-jpg.route';
 import pdfToWordRouter from './routes/pdf-to-word.route';
 import splitRouter from './routes/split.route';
+import stripMetadataRouter from './routes/strip-metadata.route';
 import wordToPdfRouter from './routes/word-to-pdf.route';
 
 export function createApp() {
@@ -45,6 +46,7 @@ export function createApp() {
   app.use('/api', splitRouter);
   app.use('/api', pdfToJpgRouter);
   app.use('/api', imgToPdfRouter);
+  app.use('/api', stripMetadataRouter);
 
   app.use(errorHandler);
 

@@ -10,6 +10,7 @@ const TOOL_HEADINGS = {
   split: "Split PDF Files Without the Hassle.",
   "pdf-to-jpg": "Convert PDF to JPG Without the Hassle.",
   "img-to-pdf": "Convert Images to PDF Without the Hassle.",
+  "strip-metadata": "Strip PDF Metadata Without the Hassle.",
 } as const;
 
 export function HeroHeading() {

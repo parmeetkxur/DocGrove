@@ -31,6 +31,7 @@ import { useMergePdf } from "@/hooks/use-merge-pdf";
 import { useSplitPdf } from "@/hooks/use-split-pdf";
 import { usePdfToJpg } from "@/hooks/use-pdf-to-jpg";
 import { useImgToPdf } from "@/hooks/use-img-to-pdf";
+import { useStripMetadata } from "@/hooks/use-strip-metadata";
 import { buildCompressedFilename } from "@/lib/compress-api";
 import { buildWordFilename } from "@/lib/pdf-to-word-api";
 import { buildConvertedPdfFilename } from "@/lib/word-to-pdf-api";
@@ -38,6 +39,7 @@ import { buildMergedPdfFilename } from "@/lib/merge-api";
 import { SplitMode, buildSplitFilename } from "@/lib/split-api";
 import { buildJpgZipFilename } from "@/lib/pdf-to-jpg-api";
 import { buildImgPdfFilename } from "@/lib/img-to-pdf-api";
+import { buildCleanedPdfFilename } from "@/lib/strip-metadata-api";
 import { ActiveTool, useActiveTool } from "@/components/tool-context";
 import {
   CompressionLevel,
@@ -152,7 +154,9 @@ function PixelCrate({
                   ? "PDF ✂ PAGES"
                   : variant === "pdf-to-jpg"
                     ? "PDF → JPG"
-                    : "IMG → PDF"}
+                    : variant === "img-to-pdf"
+                      ? "IMG → PDF"
+                      : "META ✂ CLEAN"}
         </span>
       )}
 
@@ -267,9 +271,16 @@ function PdfPressPanelInner({
   const isSplit = activeTool === "split";
   const isPdfToJpg = activeTool === "pdf-to-jpg";
   const isImgToPdf = activeTool === "img-to-pdf";
+  const isStripMetadata = activeTool === "strip-metadata";
   const isMultiQueueTool = isMerge || isImgToPdf;
   const isConverterTool =
-    isPdfToWord || isWordToPdf || isMerge || isSplit || isPdfToJpg || isImgToPdf;
+    isPdfToWord ||
+    isWordToPdf ||
+    isMerge ||
+    isSplit ||
+    isPdfToJpg ||
+    isImgToPdf ||
+    isStripMetadata;
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
@@ -286,6 +297,7 @@ function PdfPressPanelInner({
   const splitHook = useSplitPdf();
   const pdfToJpgHook = usePdfToJpg();
   const imgToPdfHook = useImgToPdf();
+  const stripMetadataHook = useStripMetadata();
 
   const activeHook = isPdfToWord
     ? pdfToWordHook
@@ -299,7 +311,9 @@ function PdfPressPanelInner({
             ? pdfToJpgHook
             : isImgToPdf
               ? imgToPdfHook
-              : compressHook;
+              : isStripMetadata
+                ? stripMetadataHook
+                : compressHook;
 
   const status = activeHook.status;
   const uploadProgress = activeHook.uploadProgress;
@@ -312,6 +326,7 @@ function PdfPressPanelInner({
   const splitResult = splitHook.result;
   const jpgResult = pdfToJpgHook.result;
   const imgPdfResult = imgToPdfHook.result;
+  const stripResult = stripMetadataHook.result;
 
   const isBusy = status === "uploading" || status === "processing";
 
@@ -326,6 +341,7 @@ function PdfPressPanelInner({
     splitHook.reset();
     pdfToJpgHook.reset();
     imgToPdfHook.reset();
+    stripMetadataHook.reset();
   }, [
     compressHook,
     imgToPdfHook,
@@ -333,6 +349,7 @@ function PdfPressPanelInner({
     pdfToJpgHook,
     pdfToWordHook,
     splitHook,
+    stripMetadataHook,
     wordToPdfHook,
   ]);
 
@@ -359,6 +376,7 @@ function PdfPressPanelInner({
       splitHook.reset();
       pdfToJpgHook.reset();
       imgToPdfHook.reset();
+      stripMetadataHook.reset();
 
       if (isMultiQueueTool) {
         if (rejections.length > 0) {
@@ -435,6 +453,7 @@ function PdfPressPanelInner({
       pdfToJpgHook,
       pdfToWordHook,
       splitHook,
+      stripMetadataHook,
       validateSelectedFile,
       wordToPdfHook,
     ]
@@ -524,6 +543,8 @@ function PdfPressPanelInner({
       void splitHook.startSplit(selectedFile, splitMode, splitRanges);
     } else if (isPdfToJpg) {
       void pdfToJpgHook.startConversion(selectedFile);
+    } else if (isStripMetadata) {
+      void stripMetadataHook.startStrip(selectedFile);
     } else {
       void compressHook.startCompression(selectedFile, level);
     }
@@ -579,7 +600,9 @@ function PdfPressPanelInner({
                             ? "Converting Word (.docx) to PDF..."
                             : isPdfToJpg
                               ? "Rendering PDF pages to JPG..."
-                              : "Compressing with PyMuPDF + Ghostscript..."}
+                              : isStripMetadata
+                                ? "Stripping hidden PDF metadata..."
+                                : "Compressing with PyMuPDF + Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
               {isMultiQueueTool
@@ -633,7 +656,9 @@ function PdfPressPanelInner({
                                 ? "Paginating headings, tables & styles..."
                                 : isPdfToJpg
                                   ? "Packaging crisp 150 DPI JPEGs..."
-                                  : "Crunching streams & images..."}
+                                  : isStripMetadata
+                                    ? "Removing author, XMP & hidden tags..."
+                                    : "Crunching streams & images..."}
                     </span>
                   </div>
                 </div>
@@ -650,6 +675,89 @@ function PdfPressPanelInner({
               <Button type="button" variant="outline" size="sm" onClick={handleCancel}>
                 Cancel
               </Button>
+            </div>
+          </div>
+        ) : isStripMetadata && status === "success" && stripResult ? (
+          <div className="animate-receipt-slide mx-auto w-full max-w-2xl">
+            <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
+              <div
+                aria-hidden="true"
+                className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
+              />
+              <div className="p-3 sm:p-3.5">
+                <div className="mb-0.5 flex justify-center">
+                  <PixelCrate mode="eject" size="sm" variant="strip-metadata" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-1.5">
+                  <h2 className="font-pixel text-lg font-bold text-ink sm:text-xl">
+                    Clean PDF Ready
+                  </h2>
+                  <span className="border-[3px] border-ink bg-pine px-2.5 py-0.5 font-pixel text-sm font-bold text-white shadow-[3px_3px_0_0_#12302B]">
+                    METADATA STRIPPED
+                  </span>
+                </div>
+
+                <p className="mt-1 truncate text-[11px] font-bold text-ink/80">
+                  FILE: {buildCleanedPdfFilename(stripResult.originalName)} ·{" "}
+                  {stripResult.pageCount}{" "}
+                  {stripResult.pageCount === 1 ? "page" : "pages"}
+                </p>
+
+                <div className="mt-2 grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Original PDF
+                    </span>
+                    <PixelPaperStack variant="tall" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(stripResult.originalSize)}
+                    </p>
+                  </div>
+
+                  <ArrowRight
+                    className="mx-auto h-4 w-4 rotate-90 text-ink sm:rotate-0"
+                    aria-hidden="true"
+                  />
+
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Cleaned PDF
+                    </span>
+                    <PixelPaperStack variant="compact" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(stripResult.cleanedSize)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-between">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() =>
+                      triggerBlobDownload(
+                        stripResult.blob,
+                        buildCleanedPdfFilename(stripResult.originalName)
+                      )
+                    }
+                    className="w-full font-pixel text-base sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download Clean PDF
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-bold text-ink/80 underline-offset-4 hover:text-coral-dark hover:underline"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Clean Another
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         ) : isImgToPdf && status === "success" && imgPdfResult ? (
@@ -1383,6 +1491,8 @@ function PdfPressPanelInner({
                               ? "Drop your PDF to convert to Word"
                               : isWordToPdf
                                 ? "Drop your Word (.docx) to convert"
+                                : isStripMetadata
+                                ? "Drop your PDF to strip metadata"
                                 : "Drop your PDF into the press crate"}
                 </p>
                 <p className="mt-1 text-[11px] text-ink/80 sm:text-sm">
@@ -1745,6 +1855,8 @@ function PdfPressPanelInner({
                               ? "Convert to Word (.docx)"
                               : isWordToPdf
                                 ? "Convert to PDF"
+                                : isStripMetadata
+                                ? "Strip Metadata"
                                 : "Compress PDF"}
                   </Button>
                 </div>
