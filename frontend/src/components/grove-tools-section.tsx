@@ -12,12 +12,10 @@ const AVAILABLE_TOOLS: ReadonlyArray<{ id: ActiveTool; title: string }> = [
   { id: "merge", title: "Merge" },
   { id: "split", title: "Split" },
   { id: "pdf-to-jpg", title: "PDF to JPG" },
+  { id: "img-to-pdf", title: "Img to PDF" },
 ];
 
-const UPCOMING_TOOLS = [
-  "Img to PDF",
-  "Strip Metadata",
-] as const;
+const UPCOMING_TOOLS = ["Strip Metadata"] as const;
 
 const STORAGE_KEY = "docgrove-sprout-votes";
 const VOTE_EVENT = "docgrove-sprout-votes-change";

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import path from 'node:path';
 import multer from 'multer';
 import { env } from '../config/env';
 import { AppError } from '../utils/app-error';
@@ -85,3 +86,50 @@ export const uploadDocx = multer({
     cb(null, true);
   },
 }).single('file');
+
+const ALLOWED_IMAGE_EXTS = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.gif',
+  '.bmp',
+  '.tif',
+  '.tiff',
+  '.svg',
+  '.pnm',
+  '.pgm',
+  '.ppm',
+]);
+
+export const uploadMultipleImages = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, UPLOADS_DIR);
+    },
+    filename: (_req, file, cb) => {
+      const rawExt = path.extname(file.originalname || '').toLowerCase();
+      const safeExt = ALLOWED_IMAGE_EXTS.has(rawExt) ? rawExt : '.img';
+      cb(null, `${crypto.randomUUID()}${safeExt}`);
+    },
+  }),
+  limits: {
+    fileSize: env.maxFileSizeMb * 1024 * 1024,
+    files: 20,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const isImageMime = (file.mimetype || '').toLowerCase().startsWith('image/');
+    if (!ALLOWED_IMAGE_EXTS.has(ext) && !isImageMime) {
+      cb(
+        new AppError(
+          400,
+          'INVALID_EXTENSION',
+          'Only image files (JPG, PNG, WebP, GIF, BMP, TIFF, SVG) are allowed.'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+}).array('files', 20);

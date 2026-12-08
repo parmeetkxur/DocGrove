@@ -8,7 +8,8 @@ export type ActiveTool =
   | "word-to-pdf"
   | "merge"
   | "split"
-  | "pdf-to-jpg";
+  | "pdf-to-jpg"
+  | "img-to-pdf";
 
 interface ToolContextValue {
   activeTool: ActiveTool;

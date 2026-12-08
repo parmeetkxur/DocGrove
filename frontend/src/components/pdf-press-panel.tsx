@@ -30,12 +30,14 @@ import { useWordToPdf } from "@/hooks/use-word-to-pdf";
 import { useMergePdf } from "@/hooks/use-merge-pdf";
 import { useSplitPdf } from "@/hooks/use-split-pdf";
 import { usePdfToJpg } from "@/hooks/use-pdf-to-jpg";
+import { useImgToPdf } from "@/hooks/use-img-to-pdf";
 import { buildCompressedFilename } from "@/lib/compress-api";
 import { buildWordFilename } from "@/lib/pdf-to-word-api";
 import { buildConvertedPdfFilename } from "@/lib/word-to-pdf-api";
 import { buildMergedPdfFilename } from "@/lib/merge-api";
 import { SplitMode, buildSplitFilename } from "@/lib/split-api";
 import { buildJpgZipFilename } from "@/lib/pdf-to-jpg-api";
+import { buildImgPdfFilename } from "@/lib/img-to-pdf-api";
 import { ActiveTool, useActiveTool } from "@/components/tool-context";
 import {
   CompressionLevel,
@@ -43,6 +45,7 @@ import {
   MAX_FILE_SIZE_MB,
   formatBytes,
   validateDocxFile,
+  validateImageFile,
   validatePdfFile,
 } from "@/lib/format";
 
@@ -147,7 +150,9 @@ function PixelCrate({
                 ? "PDF + PDF"
                 : variant === "split"
                   ? "PDF ✂ PAGES"
-                  : "PDF → JPG"}
+                  : variant === "pdf-to-jpg"
+                    ? "PDF → JPG"
+                    : "IMG → PDF"}
         </span>
       )}
 
@@ -261,8 +266,10 @@ function PdfPressPanelInner({
   const isMerge = activeTool === "merge";
   const isSplit = activeTool === "split";
   const isPdfToJpg = activeTool === "pdf-to-jpg";
+  const isImgToPdf = activeTool === "img-to-pdf";
+  const isMultiQueueTool = isMerge || isImgToPdf;
   const isConverterTool =
-    isPdfToWord || isWordToPdf || isMerge || isSplit || isPdfToJpg;
+    isPdfToWord || isWordToPdf || isMerge || isSplit || isPdfToJpg || isImgToPdf;
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
@@ -278,6 +285,7 @@ function PdfPressPanelInner({
   const mergeHook = useMergePdf();
   const splitHook = useSplitPdf();
   const pdfToJpgHook = usePdfToJpg();
+  const imgToPdfHook = useImgToPdf();
 
   const activeHook = isPdfToWord
     ? pdfToWordHook
@@ -289,7 +297,9 @@ function PdfPressPanelInner({
           ? splitHook
           : isPdfToJpg
             ? pdfToJpgHook
-            : compressHook;
+            : isImgToPdf
+              ? imgToPdfHook
+              : compressHook;
 
   const status = activeHook.status;
   const uploadProgress = activeHook.uploadProgress;
@@ -301,6 +311,7 @@ function PdfPressPanelInner({
   const mergeResult = mergeHook.result;
   const splitResult = splitHook.result;
   const jpgResult = pdfToJpgHook.result;
+  const imgPdfResult = imgToPdfHook.result;
 
   const isBusy = status === "uploading" || status === "processing";
 
@@ -314,8 +325,10 @@ function PdfPressPanelInner({
     mergeHook.reset();
     splitHook.reset();
     pdfToJpgHook.reset();
+    imgToPdfHook.reset();
   }, [
     compressHook,
+    imgToPdfHook,
     mergeHook,
     pdfToJpgHook,
     pdfToWordHook,
@@ -345,22 +358,27 @@ function PdfPressPanelInner({
       mergeHook.reset();
       splitHook.reset();
       pdfToJpgHook.reset();
+      imgToPdfHook.reset();
 
-      if (isMerge) {
+      if (isMultiQueueTool) {
         if (rejections.length > 0) {
           const first = rejections[0];
-          const err = validatePdfFile(first.file);
+          const err = isImgToPdf
+            ? validateImageFile(first.file)
+            : validatePdfFile(first.file);
           setValidationError(
             err ||
               first.errors[0]?.message ||
-              "Please choose up to 20 PDF files (max 50 MB each)."
+              (isImgToPdf
+                ? "Please choose up to 20 images (max 50 MB each)."
+                : "Please choose up to 20 PDF files (max 50 MB each).")
           );
           return;
         }
         if (acceptedFiles.length === 0) return;
         const valid: File[] = [];
         for (const f of acceptedFiles) {
-          const err = validatePdfFile(f);
+          const err = isImgToPdf ? validateImageFile(f) : validatePdfFile(f);
           if (err) {
             setValidationError(err);
             return;
@@ -409,7 +427,9 @@ function PdfPressPanelInner({
     },
     [
       compressHook,
-      isMerge,
+      imgToPdfHook,
+      isImgToPdf,
+      isMultiQueueTool,
       isWordToPdf,
       mergeHook,
       pdfToJpgHook,
@@ -427,12 +447,28 @@ function PdfPressPanelInner({
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
             [".docx"],
         }
-      : { "application/pdf": [".pdf"] },
-    maxFiles: isMerge ? 20 : 1,
+      : isImgToPdf
+        ? {
+            "image/*": [
+              ".jpg",
+              ".jpeg",
+              ".png",
+              ".webp",
+              ".gif",
+              ".bmp",
+              ".tif",
+              ".tiff",
+              ".svg",
+            ],
+          }
+        : { "application/pdf": [".pdf"] },
+    maxFiles: isMultiQueueTool ? 20 : 1,
     maxSize: MAX_FILE_SIZE_BYTES,
-    multiple: isMerge,
+    multiple: isMultiQueueTool,
     disabled: isBusy,
-    noClick: isMerge ? mergeFiles.length > 0 || isBusy : Boolean(selectedFile) || isBusy,
+    noClick: isMultiQueueTool
+      ? mergeFiles.length > 0 || isBusy
+      : Boolean(selectedFile) || isBusy,
   });
 
   const handleRemove = () => {
@@ -463,6 +499,15 @@ function PdfPressPanelInner({
       }
       setIntakeDone(false);
       void mergeHook.startMerge(mergeFiles);
+      return;
+    }
+    if (isImgToPdf) {
+      if (mergeFiles.length < 1) {
+        setValidationError("Please add at least 1 image file.");
+        return;
+      }
+      setIntakeDone(false);
+      void imgToPdfHook.startConversion(mergeFiles);
       return;
     }
     if (!selectedFile) return;
@@ -511,30 +556,34 @@ function PdfPressPanelInner({
               {!intakeDone
                 ? isMerge
                   ? "Tossing PDFs into the binder..."
-                  : isSplit
-                    ? "Tossing PDF into the splitter..."
-                    : isConverterTool
-                      ? isWordToPdf
-                        ? "Tossing Word doc into the converter..."
-                        : "Tossing PDF into the converter..."
-                      : "Tossing PDF into the crate..."
+                  : isImgToPdf
+                    ? "Tossing images into the press..."
+                    : isSplit
+                      ? "Tossing PDF into the splitter..."
+                      : isConverterTool
+                        ? isWordToPdf
+                          ? "Tossing Word doc into the converter..."
+                          : "Tossing PDF into the converter..."
+                        : "Tossing PDF into the crate..."
                 : status === "uploading"
                   ? `Uploading... ${uploadProgress}%`
                   : isMerge
                     ? "Merging PDFs into one file..."
-                    : isSplit
-                      ? "Splitting PDF pages..."
-                      : isPdfToWord
-                        ? "Converting PDF to Word (.docx)..."
-                        : isWordToPdf
-                          ? "Converting Word (.docx) to PDF..."
-                          : isPdfToJpg
-                            ? "Rendering PDF pages to JPG..."
-                            : "Compressing with PyMuPDF + Ghostscript..."}
+                    : isImgToPdf
+                      ? "Converting images to PDF..."
+                      : isSplit
+                        ? "Splitting PDF pages..."
+                        : isPdfToWord
+                          ? "Converting PDF to Word (.docx)..."
+                          : isWordToPdf
+                            ? "Converting Word (.docx) to PDF..."
+                            : isPdfToJpg
+                              ? "Rendering PDF pages to JPG..."
+                              : "Compressing with PyMuPDF + Ghostscript..."}
             </p>
             <p className="mt-1 text-xs text-ink/80">
-              {isMerge
-                ? `${mergeFiles.length} PDF files (${formatBytes(
+              {isMultiQueueTool
+                ? `${mergeFiles.length} ${isImgToPdf ? "image" : "PDF"} file${mergeFiles.length === 1 ? "" : "s"} (${formatBytes(
                     mergeFiles.reduce((sum, f) => sum + f.size, 0)
                   )})`
                 : `${selectedFile?.name} (${formatBytes(selectedFile?.size ?? 0)})`}
@@ -574,15 +623,17 @@ function PdfPressPanelInner({
                     <span>
                       {isMerge
                         ? "Combining pages, fonts & bookmarks..."
-                        : isSplit
-                          ? "Extracting & packaging pages cleanly..."
-                          : isPdfToWord
-                            ? "Rebuilding paragraphs, tables & images..."
-                            : isWordToPdf
-                              ? "Paginating headings, tables & styles..."
-                              : isPdfToJpg
-                                ? "Packaging crisp 150 DPI JPEGs..."
-                                : "Crunching streams & images..."}
+                        : isImgToPdf
+                          ? "Sizing & packaging images into PDF pages..."
+                          : isSplit
+                            ? "Extracting & packaging pages cleanly..."
+                            : isPdfToWord
+                              ? "Rebuilding paragraphs, tables & images..."
+                              : isWordToPdf
+                                ? "Paginating headings, tables & styles..."
+                                : isPdfToJpg
+                                  ? "Packaging crisp 150 DPI JPEGs..."
+                                  : "Crunching streams & images..."}
                     </span>
                   </div>
                 </div>
@@ -599,6 +650,90 @@ function PdfPressPanelInner({
               <Button type="button" variant="outline" size="sm" onClick={handleCancel}>
                 Cancel
               </Button>
+            </div>
+          </div>
+        ) : isImgToPdf && status === "success" && imgPdfResult ? (
+          <div className="animate-receipt-slide mx-auto w-full max-w-2xl">
+            <div className="border-[3px] border-ink bg-cream shadow-[6px_6px_0_0_#12302B] paper-grain">
+              <div
+                aria-hidden="true"
+                className="h-2 w-full border-b-2 border-dashed border-ink/40 pixel-receipt-teeth"
+              />
+              <div className="p-3 sm:p-3.5">
+                <div className="mb-0.5 flex justify-center">
+                  <PixelCrate mode="eject" size="sm" variant="img-to-pdf" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-ink/30 pb-1.5">
+                  <h2 className="font-pixel text-lg font-bold text-ink sm:text-xl">
+                    PDF Ready from Images
+                  </h2>
+                  <span className="border-[3px] border-ink bg-pine px-2.5 py-0.5 font-pixel text-sm font-bold text-white shadow-[3px_3px_0_0_#12302B]">
+                    {imgPdfResult.imageCount} IMAGE
+                    {imgPdfResult.imageCount === 1 ? "" : "S"}
+                  </span>
+                </div>
+
+                <p className="mt-1 truncate text-[11px] font-bold text-ink/80">
+                  FILE: {buildImgPdfFilename(imgPdfResult.firstFileName)} ·{" "}
+                  {imgPdfResult.pageCount}{" "}
+                  {imgPdfResult.pageCount === 1 ? "page" : "pages"}
+                </p>
+
+                <div className="mt-2 grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Original Images ({imgPdfResult.imageCount})
+                    </span>
+                    <PixelPaperStack variant="tall" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(imgPdfResult.originalSize)}
+                    </p>
+                  </div>
+
+                  <ArrowRight
+                    className="mx-auto h-4 w-4 rotate-90 text-ink sm:rotate-0"
+                    aria-hidden="true"
+                  />
+
+                  <div className="pixel-box flex flex-col items-center bg-sage/25 px-2.5 py-1.5 text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/70">
+                      Converted PDF
+                    </span>
+                    <PixelPaperStack variant="compact" className="my-0.5 h-8 w-8" />
+                    <p className="font-pixel text-base font-bold text-ink">
+                      {formatBytes(imgPdfResult.convertedSize)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-ink/30 pt-2 sm:flex-row sm:justify-between">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() =>
+                      triggerBlobDownload(
+                        imgPdfResult.blob,
+                        buildImgPdfFilename(imgPdfResult.firstFileName)
+                      )
+                    }
+                    className="w-full font-pixel text-base sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download PDF
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-bold text-ink/80 underline-offset-4 hover:text-coral-dark hover:underline"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Convert More
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         ) : isPdfToJpg && status === "success" && jpgResult ? (
@@ -1182,7 +1317,7 @@ function PdfPressPanelInner({
         ) : (
           /* Idle / Drag-over / File Selected / Error View */
           <>
-            {!(isMerge ? mergeFiles.length > 0 : selectedFile) ? (
+            {!(isMultiQueueTool ? mergeFiles.length > 0 : selectedFile) ? (
               <div
                 {...getRootProps()}
                 className={`relative cursor-pointer border-[4px] px-5 py-10 text-center transition-colors sm:p-8 shadow-[inset_0_0_0_3px_rgba(18,48,43,0.12)] ${
@@ -1224,9 +1359,11 @@ function PdfPressPanelInner({
                   aria-label={
                     isWordToPdf
                       ? "Upload Word file"
-                      : isMerge
-                        ? "Upload PDF files to merge"
-                        : "Upload PDF file"
+                      : isImgToPdf
+                        ? "Upload images to convert to PDF"
+                        : isMerge
+                          ? "Upload PDF files to merge"
+                          : "Upload PDF file"
                   }
                 />
                 <PixelCrate mode={isDragActive ? "open" : "idle"} size="md" />
@@ -1234,24 +1371,28 @@ function PdfPressPanelInner({
                 <p className="mt-2 font-pixel text-lg font-bold text-ink sm:text-2xl">
                   {isDragActive
                     ? "Drop it right into the press bed!"
-                    : isMerge
-                      ? "Drop PDFs to merge in order"
-                      : isSplit
-                        ? "Drop your PDF to split pages"
-                        : isPdfToJpg
-                          ? "Drop your PDF to export JPGs"
-                          : isPdfToWord
-                            ? "Drop your PDF to convert to Word"
-                            : isWordToPdf
-                              ? "Drop your Word (.docx) to convert"
-                              : "Drop your PDF into the press crate"}
+                    : isImgToPdf
+                      ? "Drop images to convert to PDF"
+                      : isMerge
+                        ? "Drop PDFs to merge in order"
+                        : isSplit
+                          ? "Drop your PDF to split pages"
+                          : isPdfToJpg
+                            ? "Drop your PDF to export JPGs"
+                            : isPdfToWord
+                              ? "Drop your PDF to convert to Word"
+                              : isWordToPdf
+                                ? "Drop your Word (.docx) to convert"
+                                : "Drop your PDF into the press crate"}
                 </p>
                 <p className="mt-1 text-[11px] text-ink/80 sm:text-sm">
-                  {isMerge
-                    ? `2 to 20 PDF files up to ${MAX_FILE_SIZE_MB} MB each · Drag & drop or browse`
-                    : isWordToPdf
-                      ? `1 .docx file up to ${MAX_FILE_SIZE_MB} MB · Drag & drop or browse`
-                      : `1 PDF file up to ${MAX_FILE_SIZE_MB} MB · Drag & drop or browse`}
+                  {isImgToPdf
+                    ? `1 to 20 images (JPG, PNG, WebP, GIF, BMP, TIFF, SVG) · Up to ${MAX_FILE_SIZE_MB} MB each`
+                    : isMerge
+                      ? `2 to 20 PDF files up to ${MAX_FILE_SIZE_MB} MB each · Drag & drop or browse`
+                      : isWordToPdf
+                        ? `1 .docx file up to ${MAX_FILE_SIZE_MB} MB · Drag & drop or browse`
+                        : `1 PDF file up to ${MAX_FILE_SIZE_MB} MB · Drag & drop or browse`}
                 </p>
 
                 <div className="mt-3.5">
@@ -1265,20 +1406,32 @@ function PdfPressPanelInner({
                     }}
                   >
                     <Upload className="h-4 w-4" aria-hidden="true" />
-                    {isMerge
-                      ? "Choose PDFs"
-                      : isWordToPdf
-                        ? "Choose Word File"
-                        : "Choose PDF"}
+                    {isImgToPdf
+                      ? "Choose Images"
+                      : isMerge
+                        ? "Choose PDFs"
+                        : isWordToPdf
+                          ? "Choose Word File"
+                          : "Choose PDF"}
                   </Button>
                 </div>
               </div>
-            ) : isMerge ? (
+            ) : isMultiQueueTool ? (
               <div className="pixel-box bg-sage/40 p-4 sm:p-5">
-                <input {...getInputProps()} aria-label="Add more PDFs to merge" />
+                <input
+                  {...getInputProps()}
+                  aria-label={
+                    isImgToPdf
+                      ? "Add more images to convert"
+                      : "Add more PDFs to merge"
+                  }
+                />
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-bold uppercase tracking-wider text-ink">
-                    {mergeFiles.length} PDF{mergeFiles.length === 1 ? "" : "s"} queued · Merge Order
+                    {mergeFiles.length}{" "}
+                    {isImgToPdf
+                      ? `image${mergeFiles.length === 1 ? "" : "s"} queued · Page Order`
+                      : `PDF${mergeFiles.length === 1 ? "" : "s"} queued · Merge Order`}
                   </p>
                   <div className="flex items-center gap-2">
                     {mergeFiles.length < 20 && (
@@ -1289,7 +1442,7 @@ function PdfPressPanelInner({
                         onClick={() => open()}
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Add PDFs
+                        {isImgToPdf ? "Add Images" : "Add PDFs"}
                       </Button>
                     )}
                     <Button
@@ -1403,7 +1556,7 @@ function PdfPressPanelInner({
               </div>
             )}
 
-            {(isMerge ? mergeFiles.length > 0 : selectedFile) && (
+            {(isMultiQueueTool ? mergeFiles.length > 0 : selectedFile) && (
               <div className="animate-receipt-slide mt-4">
                 {isSplit && (
                   <div className="space-y-3">
@@ -1578,19 +1731,21 @@ function PdfPressPanelInner({
                     onClick={handlePrimaryAction}
                     className="w-full min-w-0 font-pixel text-xl sm:w-auto sm:flex-1"
                   >
-                    {isMerge
-                      ? `Merge ${mergeFiles.length} PDF${mergeFiles.length === 1 ? "" : "s"}`
-                      : isSplit
-                        ? splitMode === "all"
-                          ? "Split All Pages"
-                          : "Extract Pages"
-                        : isPdfToJpg
-                          ? "Convert to JPGs (.zip)"
-                          : isPdfToWord
-                            ? "Convert to Word (.docx)"
-                            : isWordToPdf
-                              ? "Convert to PDF"
-                              : "Compress PDF"}
+                    {isImgToPdf
+                      ? `Convert ${mergeFiles.length} Image${mergeFiles.length === 1 ? "" : "s"} to PDF`
+                      : isMerge
+                        ? `Merge ${mergeFiles.length} PDF${mergeFiles.length === 1 ? "" : "s"}`
+                        : isSplit
+                          ? splitMode === "all"
+                            ? "Split All Pages"
+                            : "Extract Pages"
+                          : isPdfToJpg
+                            ? "Convert to JPGs (.zip)"
+                            : isPdfToWord
+                              ? "Convert to Word (.docx)"
+                              : isWordToPdf
+                                ? "Convert to PDF"
+                                : "Compress PDF"}
                   </Button>
                 </div>
               </div>

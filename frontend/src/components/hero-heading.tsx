@@ -9,6 +9,7 @@ const TOOL_HEADINGS = {
   merge: "Merge PDF Files Without the Hassle.",
   split: "Split PDF Files Without the Hassle.",
   "pdf-to-jpg": "Convert PDF to JPG Without the Hassle.",
+  "img-to-pdf": "Convert Images to PDF Without the Hassle.",
 } as const;
 
 export function HeroHeading() {

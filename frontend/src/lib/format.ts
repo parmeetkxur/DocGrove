@@ -52,3 +52,34 @@ export function validateDocxFile(file: File): string | null {
   }
   return null;
 }
+
+const IMAGE_EXTENSIONS = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".bmp",
+  ".tif",
+  ".tiff",
+  ".svg",
+  ".pnm",
+  ".pgm",
+  ".ppm",
+];
+
+export function validateImageFile(file: File): string | null {
+  const lowerName = file.name.toLowerCase();
+  const hasImageExt = IMAGE_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+  const isImageMime = (file.type || "").toLowerCase().startsWith("image/");
+  if (!hasImageExt && !isImageMime) {
+    return `"${file.name}" is not a supported image (JPG, PNG, WebP, GIF, BMP, TIFF, SVG).`;
+  }
+  if (file.size === 0) {
+    return `"${file.name}" is empty (0 bytes). Please choose a valid image.`;
+  }
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return `"${file.name}" is ${formatBytes(file.size)}, which exceeds the ${MAX_FILE_SIZE_MB} MB limit.`;
+  }
+  return null;
+}
