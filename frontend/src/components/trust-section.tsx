@@ -93,32 +93,36 @@ export function TrustSection() {
       }
 
       const isDark = theme === "dark";
-      const count = isDark ? 5 : 3;
+      const count = isDark
+        ? 4 + Math.floor(Math.random() * 3)
+        : 2 + Math.floor(Math.random() * 3);
       const spawned: HoverParticle[] = Array.from({ length: count }, (_, idx) => {
         const id = nextIdRef.current++;
         if (isDark) {
+          const dir = Math.random() < 0.5 ? -1 : 1;
           return {
             id,
             cardIndex,
             kind: "firefly",
-            x: 20 + idx * 16,
-            y: 20 + (idx % 3) * 24,
-            tx: (idx % 2 === 0 ? 1 : -1) * (18 + idx * 7),
-            ty: -(22 + idx * 8),
-            size: idx % 2 === 0 ? 3 : 2,
-            delay: idx * 70,
+            x: 12 + Math.random() * 74,
+            y: 15 + Math.random() * 68,
+            tx: dir * (14 + Math.random() * 34),
+            ty: -(18 + Math.random() * 32),
+            size: Math.random() < 0.5 ? 3 : 2,
+            delay: idx * 55 + Math.floor(Math.random() * 90),
           };
         }
+        const dir = Math.random() < 0.45 ? -1 : 1;
         return {
           id,
           cardIndex,
           kind: "bird",
-          x: 22 + idx * 20,
-          y: 24 + idx * 14,
-          tx: 52 + idx * 18,
-          ty: -(36 + idx * 14),
-          size: 1,
-          delay: idx * 90,
+          x: 14 + Math.random() * 70,
+          y: 16 + Math.random() * 62,
+          tx: dir * (36 + Math.random() * 52),
+          ty: -(32 + Math.random() * 44),
+          size: 0.72 + Math.random() * 0.33,
+          delay: idx * 70 + Math.floor(Math.random() * 140),
         };
       });
 
@@ -185,7 +189,9 @@ export function TrustSection() {
                       } as React.CSSProperties
                     }
                   >
-                    <PixelBird className="scale-90" />
+                    <div style={{ transform: `scale(${p.size.toFixed(2)})` }}>
+                      <PixelBird />
+                    </div>
                   </div>
                 ) : (
                   <span

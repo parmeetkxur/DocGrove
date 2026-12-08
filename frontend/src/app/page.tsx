@@ -42,19 +42,25 @@ export default function Home() {
             aria-hidden="true"
             className="day-bird-exit pointer-events-none absolute top-3 left-[24%] scale-75 opacity-60 sm:top-6 sm:left-[20%] sm:scale-100 sm:opacity-65"
           >
-            <PixelBird className="animate-bird-glide" />
+            <div className="animate-bird-glide">
+              <PixelBird />
+            </div>
           </div>
           <div
             aria-hidden="true"
             className="day-bird-exit pointer-events-none absolute top-5 right-[24%] scale-75 opacity-55 md:top-14 md:right-[22%] md:scale-100 md:opacity-60"
           >
-            <PixelBird className="animate-bird-glide scale-90" />
+            <div className="animate-bird-glide" style={{ animationDelay: "-4.5s" }}>
+              <PixelBird className="scale-90" />
+            </div>
           </div>
           <div
             aria-hidden="true"
             className="day-bird-exit pointer-events-none absolute top-7 right-[29%] hidden opacity-70 lg:block"
           >
-            <PixelBird className="animate-bird-glide scale-75" />
+            <div className="animate-bird-glide" style={{ animationDelay: "-9s" }}>
+              <PixelBird className="scale-75" />
+            </div>
           </div>
 
           <div className="relative z-10 mx-auto my-auto max-w-3xl px-4 pt-6 pb-4 text-center sm:px-6 md:py-4">
