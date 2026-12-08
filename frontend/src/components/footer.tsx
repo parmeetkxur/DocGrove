@@ -91,8 +91,15 @@ export function Footer() {
             Accept: "application/json",
           },
           body: JSON.stringify({
+            _subject: "DocGrove Feedback",
+            _gotcha: "",
             email: trimmedEmail,
             message: trimmed,
+            submittedAt: `${new Date().toLocaleString("en-IN", {
+              timeZone: "Asia/Kolkata",
+              dateStyle: "medium",
+              timeStyle: "short",
+            })} IST`,
             source: "DocGrove Footer",
           }),
         });
