@@ -95,7 +95,7 @@ export function TrustSection() {
       const isDark = theme === "dark";
       const count = isDark
         ? 4 + Math.floor(Math.random() * 3)
-        : 2 + Math.floor(Math.random() * 3);
+        : 2 + Math.floor(Math.random() * 2);
       const spawned: HoverParticle[] = Array.from({ length: count }, (_, idx) => {
         const id = nextIdRef.current++;
         if (isDark) {
@@ -131,7 +131,7 @@ export function TrustSection() {
         ...spawned,
       ]);
 
-      const cleanupMs = isDark ? 1750 : 1500;
+      const cleanupMs = isDark ? 1750 : 2250;
       const timerId = window.setTimeout(() => {
         const ids = new Set(spawned.map((s) => s.id));
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
