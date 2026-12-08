@@ -78,7 +78,7 @@ const LEVELS: ReadonlyArray<{
     subdesc: "Good visual quality",
     badge: "Popular",
     accentClass: "border-amber hover:bg-amber-soft/45",
-    selectedClass: "bg-amber text-[#12302B] border-ink",
+    selectedClass: "bg-amber text-[#10181A] border-ink",
     icon: "recommended",
   },
   {
@@ -1620,20 +1620,20 @@ function PdfPressPanelInner({
                 </ul>
               </div>
             ) : selectedFile ? (
-              <div className="pixel-box bg-sage/40 p-4 sm:p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center border-[3px] border-ink bg-cream shadow-[3px_3px_0_0_#12302B]">
+              <div className="pixel-box bg-sage/40 p-3.5 sm:p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-ink bg-cream shadow-[3px_3px_0_0_#12302B] sm:h-11 sm:w-11">
                       <FileText
                         className="h-5 w-5 text-coral-dark"
                         aria-hidden="true"
                       />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-ink">
                         {selectedFile.name}
                       </p>
-                      <p className="text-xs text-ink/75">
+                      <p className="trust-body text-xs">
                         {formatBytes(selectedFile.size)} · Ready for the press
                       </p>
                     </div>
@@ -1644,6 +1644,7 @@ function PdfPressPanelInner({
                     variant="outline"
                     size="sm"
                     onClick={handleRemove}
+                    className="shrink-0"
                     aria-label={`Remove ${selectedFile.name}`}
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -1777,29 +1778,29 @@ function PdfPressPanelInner({
                             role="radio"
                             aria-checked={selected}
                             onClick={() => setLevel(lvl.id)}
-                            className={`pixel-btn min-w-0 cursor-pointer overflow-hidden px-3 py-2.5 text-left ${
+                            className={`pixel-btn min-w-0 cursor-pointer overflow-hidden px-2.5 py-2.5 text-left ${
                               selected
                                 ? lvl.selectedClass
                                 : `bg-cream text-ink ${lvl.accentClass}`
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-1.5">
+                            <div className="flex items-center justify-between gap-1">
                               <div className="flex min-w-0 items-center gap-1.5">
                                 {lvl.icon === "low" && (
-                                  <PixelDocStack className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                                  <PixelDocStack className="h-4 w-4 shrink-0" />
                                 )}
                                 {lvl.icon === "recommended" && (
-                                  <PixelSproutStar className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                                  <PixelSproutStar className="h-4 w-4 shrink-0" />
                                 )}
                                 {lvl.icon === "high" && (
-                                  <PixelSingleSheet className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                                  <PixelSingleSheet className="h-4 w-4 shrink-0" />
                                 )}
-                                <span className="truncate font-pixel text-base font-bold">
+                                <span className="font-pixel text-[15px] leading-none font-bold">
                                   {lvl.label}
                                 </span>
                               </div>
                               {selected ? (
-                                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               ) : (
                                 <span
                                   className={`shrink-0 border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase ${
@@ -1816,9 +1817,9 @@ function PdfPressPanelInner({
                               className={`mt-1.5 text-xs leading-snug ${
                                 selected
                                   ? lvl.id === "recommended"
-                                    ? "text-[#12302B]/85"
-                                    : "text-white/90"
-                                  : "text-ink/75"
+                                    ? "text-[#10181A]/90"
+                                    : "text-white/95"
+                                  : "trust-body"
                               }`}
                             >
                               <div>{lvl.desc}</div>
