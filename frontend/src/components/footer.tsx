@@ -178,29 +178,16 @@ export function Footer() {
 
       <PixelWaterStrip />
       <div className="bg-[#12302B] text-[#F6F3E7]">
-        <div className="grid w-full grid-cols-1 items-center gap-4 px-4 py-5 sm:grid-cols-3 sm:gap-3 sm:px-8 sm:py-3.5">
+        <div className="grid w-full grid-cols-2 items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-3 sm:gap-3 sm:px-8 sm:py-3.5">
           {/* Left: Logo badge aligned with header left logo */}
-          <div className="justify-self-center sm:justify-self-start">
-            <div className="inline-flex items-center bg-cream px-2.5 py-1 pixel-box">
+          <div className="justify-self-start sm:order-1">
+            <div className="inline-flex origin-left scale-90 items-center bg-cream px-2.5 py-1 pixel-box sm:scale-100">
               <DocGroveLogo />
             </div>
           </div>
 
-          {/* Center: Copyright */}
-          <div className="text-center sm:justify-self-center">
-            <p className="text-xs leading-snug text-[#CDE0D8]">
-              <span className="inline-block align-middle font-sans text-[13px] leading-none">
-                &copy;
-              </span>{" "}
-              2026 DocGrove. All rights reserved.
-            </p>
-            <p className="mt-0.5 text-[11px] leading-snug text-[#B8CCC4]">
-              Planted &amp; tended by Parmeet Kaur
-            </p>
-          </div>
-
-          {/* Right: Feedback trigger */}
-          <div className="justify-self-center sm:justify-self-end">
+          {/* Right: Feedback trigger (row 1 right on mobile, col 3 on desktop) */}
+          <div className="justify-self-end sm:order-3">
             <button
               type="button"
               onClick={() => {
@@ -208,11 +195,24 @@ export function Footer() {
                 setError(null);
                 setIsOpen(true);
               }}
-              className="pixel-btn inline-flex cursor-pointer items-center gap-1.5 bg-cream px-3 py-1 text-xs font-bold text-ink hover:bg-amber-soft"
+              className="pixel-btn inline-flex cursor-pointer items-center gap-1.5 bg-cream px-2.5 py-1 text-[11px] font-bold text-ink hover:bg-amber-soft sm:px-3 sm:text-xs"
             >
               <MessageSquare className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
               Feedback
             </button>
+          </div>
+
+          {/* Center / Bottom Row: Copyright & creator credit */}
+          <div className="col-span-2 text-center sm:order-2 sm:col-span-1 sm:justify-self-center">
+            <p className="text-[11px] leading-tight text-[#CDE0D8] sm:text-xs sm:leading-snug">
+              <span className="inline-block align-middle font-sans text-[12px] leading-none sm:text-[13px]">
+                &copy;
+              </span>{" "}
+              2026 DocGrove. All rights reserved.
+            </p>
+            <p className="mt-0.5 text-[10px] leading-tight text-[#B8CCC4] sm:text-[11px] sm:leading-snug">
+              Planted &amp; tended by Parmeet Kaur
+            </p>
           </div>
         </div>
       </div>
