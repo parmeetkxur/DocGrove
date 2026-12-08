@@ -323,7 +323,7 @@
 }
 
 .animate-card-bird-burst {
-  animation: cardBirdBurst 3.2s steps(18) forwards;
+  animation: cardBirdBurst 1.85s ease-out forwards;
 }
 
 @keyframes cardFireflyBurst {
@@ -345,7 +345,7 @@
 }
 
 .animate-card-firefly-burst {
-  animation: cardFireflyBurst 3s ease-out forwards;
+  animation: cardFireflyBurst 1.95s ease-out forwards;
 }
 
 @keyframes cardBirdFly1 {

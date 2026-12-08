@@ -52,94 +52,102 @@ const TRUST_ITEMS = [
   },
 ];
 
-interface HoverParticle {
-  id: number;
-  cardIndex: number;
-  kind: "bird" | "firefly";
-  x: number;
-  y: number;
+interface FixedTrajectory {
   tx: number;
   ty: number;
-  size: number;
   delay: number;
+  scale: number;
+  size: number;
 }
+
+const CARD_BIRD_PATHS: ReadonlyArray<ReadonlyArray<FixedTrajectory>> = [
+  [
+    { tx: 42, ty: -26, delay: 0, scale: 0.9, size: 2 },
+    { tx: 56, ty: -14, delay: 140, scale: 0.8, size: 2 },
+    { tx: 28, ty: -36, delay: 260, scale: 0.75, size: 2 },
+  ],
+  [
+    { tx: 46, ty: -24, delay: 0, scale: 0.9, size: 2 },
+    { tx: 32, ty: -34, delay: 160, scale: 0.8, size: 2 },
+  ],
+  [
+    { tx: 38, ty: -28, delay: 0, scale: 0.85, size: 2 },
+    { tx: 54, ty: -16, delay: 150, scale: 0.8, size: 2 },
+    { tx: 26, ty: -34, delay: 280, scale: 0.75, size: 2 },
+  ],
+];
+
+const CARD_FIREFLY_PATHS: ReadonlyArray<ReadonlyArray<FixedTrajectory>> = [
+  [
+    { tx: 36, ty: -24, delay: 0, scale: 1, size: 3 },
+    { tx: 52, ty: -12, delay: 180, scale: 1, size: 2 },
+    { tx: 22, ty: -32, delay: 300, scale: 1, size: 2 },
+  ],
+  [
+    { tx: 42, ty: -22, delay: 0, scale: 1, size: 3 },
+    { tx: 26, ty: -30, delay: 200, scale: 1, size: 2 },
+  ],
+  [
+    { tx: 34, ty: -26, delay: 0, scale: 1, size: 3 },
+    { tx: 48, ty: -14, delay: 160, scale: 1, size: 2 },
+    { tx: 20, ty: -30, delay: 320, scale: 1, size: 2 },
+  ],
+];
 
 export function TrustSection() {
   const { theme } = useTheme();
-  const [particles, setParticles] = useState<HoverParticle[]>([]);
-  const nextIdRef = useRef(1);
-  const timersRef = useRef<number[]>([]);
+  const [activeBurst, setActiveBurst] = useState<Record<number, number>>({});
+  const timersRef = useRef<Record<number, number>>({});
 
   useEffect(() => {
     const timers = timersRef.current;
     return () => {
-      for (const id of timers) {
+      for (const id of Object.values(timers)) {
         window.clearTimeout(id);
       }
     };
   }, []);
 
-  const clearCardParticles = useCallback((cardIndex: number) => {
-    setParticles((prev) => prev.filter((p) => p.cardIndex !== cardIndex));
+  const handleCardEnter = useCallback((cardIndex: number) => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    if (timersRef.current[cardIndex]) {
+      window.clearTimeout(timersRef.current[cardIndex]);
+    }
+
+    setActiveBurst((prev) => ({
+      ...prev,
+      [cardIndex]: (prev[cardIndex] || 0) + 1,
+    }));
+
+    timersRef.current[cardIndex] = window.setTimeout(() => {
+      setActiveBurst((prev) => {
+        const next = { ...prev };
+        delete next[cardIndex];
+        return next;
+      });
+    }, 2350);
   }, []);
 
-  const spawnCardParticles = useCallback(
-    (cardIndex: number) => {
-      if (
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ) {
-        return;
-      }
+  const handleCardLeave = useCallback((cardIndex: number) => {
+    if (timersRef.current[cardIndex]) {
+      window.clearTimeout(timersRef.current[cardIndex]);
+      delete timersRef.current[cardIndex];
+    }
+    setActiveBurst((prev) => {
+      if (!(cardIndex in prev)) return prev;
+      const next = { ...prev };
+      delete next[cardIndex];
+      return next;
+    });
+  }, []);
 
-      const isDark = theme === "dark";
-      const count = isDark
-        ? 4 + Math.floor(Math.random() * 3)
-        : 2 + Math.floor(Math.random() * 2);
-      const spawned: HoverParticle[] = Array.from({ length: count }, (_, idx) => {
-        const id = nextIdRef.current++;
-        if (isDark) {
-          const dir = Math.random() < 0.5 ? -1 : 1;
-          return {
-            id,
-            cardIndex,
-            kind: "firefly",
-            x: 12 + Math.random() * 74,
-            y: 15 + Math.random() * 68,
-            tx: dir * (14 + Math.random() * 34),
-            ty: -(18 + Math.random() * 32),
-            size: Math.random() < 0.5 ? 3 : 2,
-            delay: idx * 55 + Math.floor(Math.random() * 90),
-          };
-        }
-        const dir = Math.random() < 0.45 ? -1 : 1;
-        return {
-          id,
-          cardIndex,
-          kind: "bird",
-          x: 14 + Math.random() * 70,
-          y: 16 + Math.random() * 62,
-          tx: dir * (36 + Math.random() * 52),
-          ty: -(32 + Math.random() * 44),
-          size: 0.72 + Math.random() * 0.33,
-          delay: idx * 70 + Math.floor(Math.random() * 140),
-        };
-      });
-
-      setParticles((prev) => [
-        ...prev.filter((p) => p.cardIndex !== cardIndex),
-        ...spawned,
-      ]);
-
-      const cleanupMs = isDark ? 3200 : 3400;
-      const timerId = window.setTimeout(() => {
-        const ids = new Set(spawned.map((s) => s.id));
-        setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
-      }, cleanupMs);
-      timersRef.current.push(timerId);
-    },
-    [theme]
-  );
+  const isDark = theme === "dark";
 
   return (
     <section
@@ -162,56 +170,56 @@ export function TrustSection() {
       <div className="grid gap-5 md:grid-cols-3 md:gap-6">
         {TRUST_ITEMS.map((item, cardIndex) => {
           const Icon = item.icon;
-          const cardParticles = particles.filter(
-            (p) => p.cardIndex === cardIndex
-          );
+          const burstId = activeBurst[cardIndex];
+          const paths = isDark
+            ? CARD_FIREFLY_PATHS[cardIndex]
+            : CARD_BIRD_PATHS[cardIndex];
+
           return (
             <div
               key={item.title}
-              onMouseEnter={() => spawnCardParticles(cardIndex)}
-              onMouseLeave={() => clearCardParticles(cardIndex)}
+              onMouseEnter={() => handleCardEnter(cardIndex)}
+              onMouseLeave={() => handleCardLeave(cardIndex)}
               className="group pixel-box pixel-studs paper-grain relative flex flex-col gap-3 overflow-visible p-6 sm:p-7 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1E3A2F]"
             >
-              {/* Theme-aware hover particles: crisp birds (light) / fireflies (dark) */}
-              {cardParticles.map((p) =>
-                p.kind === "bird" ? (
-                  <div
-                    key={p.id}
-                    aria-hidden="true"
-                    className="animate-card-bird-burst pointer-events-none absolute z-30 drop-shadow-[1px_1px_0_#F6F3E7]"
-                    style={
-                      {
-                        left: `${p.x}%`,
-                        top: `${p.y}%`,
-                        animationDelay: `${p.delay}ms`,
-                        "--tx": `${p.tx}px`,
-                        "--ty": `${p.ty}px`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div style={{ transform: `scale(${p.size.toFixed(2)})` }}>
-                      <PixelBird />
-                    </div>
-                  </div>
-                ) : (
-                  <span
-                    key={p.id}
-                    aria-hidden="true"
-                    className="animate-card-firefly-burst pointer-events-none absolute z-30 block bg-[#FACC15] shadow-[0_0_8px_2px_rgba(254,240,138,0.85)]"
-                    style={
-                      {
-                        left: `${p.x}%`,
-                        top: `${p.y}%`,
-                        width: `${p.size}px`,
-                        height: `${p.size}px`,
-                        animationDelay: `${p.delay}ms`,
-                        "--tx": `${p.tx}px`,
-                        "--ty": `${p.ty}px`,
-                      } as React.CSSProperties
-                    }
-                  />
-                )
-              )}
+              {/* Fixed calm particles emerging from behind top-left icon badge (z-0 < z-10) */}
+              {burstId
+                ? paths.map((p, idx) =>
+                    isDark ? (
+                      <span
+                        key={`${burstId}-${idx}`}
+                        aria-hidden="true"
+                        className="animate-card-firefly-burst pointer-events-none absolute top-8 left-9 z-0 block bg-[#FACC15] shadow-[0_0_8px_2px_rgba(254,240,138,0.85)]"
+                        style={
+                          {
+                            width: `${p.size}px`,
+                            height: `${p.size}px`,
+                            animationDelay: `${p.delay}ms`,
+                            "--tx": `${p.tx}px`,
+                            "--ty": `${p.ty}px`,
+                          } as React.CSSProperties
+                        }
+                      />
+                    ) : (
+                      <div
+                        key={`${burstId}-${idx}`}
+                        aria-hidden="true"
+                        className="animate-card-bird-burst pointer-events-none absolute top-8 left-8 z-0 drop-shadow-[1px_1px_0_#F6F3E7]"
+                        style={
+                          {
+                            animationDelay: `${p.delay}ms`,
+                            "--tx": `${p.tx}px`,
+                            "--ty": `${p.ty}px`,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <div style={{ transform: `scale(${p.scale})` }}>
+                          <PixelBird />
+                        </div>
+                      </div>
+                    )
+                  )
+                : null}
 
               <div className="relative z-10 flex items-center justify-between gap-2">
                 <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-ink bg-pine text-white shadow-[3px_3px_0_0_#12302B]">
