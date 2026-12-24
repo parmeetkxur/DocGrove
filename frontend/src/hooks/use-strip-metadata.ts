@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   StripMetadataSuccessResult,
   stripMetadataWithProgress,
@@ -44,6 +45,7 @@ export function useStripMetadata() {
         setIsServerWaking(true);
       }, 4000);
 
+      const startedAt = Date.now();
       const { promise, abort } = stripMetadataWithProgress(file, {
         onUploadProgress: (pct) => setUploadProgress(pct),
         onProcessingStart: () => setStatus("processing"),
@@ -56,6 +58,13 @@ export function useStripMetadata() {
         clearTimers();
         setIsServerWaking(false);
         setResult(res);
+        posthog.capture("file_processing_completed", {
+          tool: "strip-metadata",
+          duration_ms: Date.now() - startedAt,
+          input_size_bytes: res.originalSize,
+          output_size_bytes: res.cleanedSize,
+          page_count: res.pageCount,
+        });
         setStatus("success");
       } catch (err) {
         clearTimers();
@@ -65,6 +74,10 @@ export function useStripMetadata() {
         if (msg === "Metadata removal cancelled.") {
           setStatus("idle");
         } else {
+          posthog.capture("file_processing_failed", {
+            tool: "strip-metadata",
+            duration_ms: Date.now() - startedAt,
+          });
           setErrorMessage(msg);
           setStatus("error");
         }

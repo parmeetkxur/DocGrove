@@ -1,3 +1,5 @@
+import posthog from "posthog-js";
+
 export interface ApiErrorPayload {
   error?: {
     code?: string;
@@ -53,6 +55,21 @@ async function waitForBackendWakeup(signal: AbortSignal): Promise<boolean> {
   return false;
 }
 
+// PostHog Logs: only these purpose-written lines are sent. Keep file names,
+// response messages and other user content out of the attributes.
+function logUpload(
+  level: "info" | "warn" | "error",
+  message: string,
+  endpoint: string,
+  attributes: Record<string, number | boolean | undefined>
+) {
+  if (!posthog.__loaded) return;
+  posthog.logger[level](message, {
+    route: endpoint.slice(endpoint.lastIndexOf("/api/")),
+    ...attributes,
+  });
+}
+
 export interface UploadWithWakeRetryOptions<T> {
   endpoint: string;
   buildFormData: () => FormData;
@@ -70,6 +87,8 @@ export function uploadWithWakeRetry<T>(
   const abortController = new AbortController();
   let activeXhr: XMLHttpRequest | null = null;
   let cancelled = false;
+  let lastStatus: number | undefined;
+  let retried = false;
 
   const sendAttempt = (allowWakeRetry: boolean): Promise<T> =>
     new Promise<T>((resolve, reject) => {
@@ -80,6 +99,7 @@ export function uploadWithWakeRetry<T>(
 
       const xhr = new XMLHttpRequest();
       activeXhr = xhr;
+      lastStatus = undefined;
       xhr.open("POST", options.endpoint, true);
       xhr.responseType = "blob";
 
@@ -111,6 +131,10 @@ export function uploadWithWakeRetry<T>(
           return;
         }
 
+        retried = true;
+        logUpload("warn", "backend unavailable, waiting to retry upload", options.endpoint, {
+          http_status: lastStatus,
+        });
         options.onProcessingStart();
         waitForBackendWakeup(abortController.signal)
           .then((awake) => {
@@ -130,6 +154,7 @@ export function uploadWithWakeRetry<T>(
       };
 
       xhr.onload = async () => {
+        lastStatus = xhr.status;
         const responseBlob = xhr.response as Blob | null;
 
         if (xhr.status >= 200 && xhr.status < 300 && responseBlob) {
@@ -169,8 +194,29 @@ export function uploadWithWakeRetry<T>(
       xhr.send(options.buildFormData());
     });
 
+  const startedAt = Date.now();
+  const promise = sendAttempt(true);
+  // Observes the outcome only; the caller still receives the original promise.
+  promise.then(
+    () => {
+      logUpload("info", "upload request completed", options.endpoint, {
+        http_status: lastStatus,
+        duration_ms: Date.now() - startedAt,
+        retried,
+      });
+    },
+    () => {
+      if (cancelled) return;
+      logUpload("error", "upload request failed", options.endpoint, {
+        http_status: lastStatus,
+        duration_ms: Date.now() - startedAt,
+        retried,
+      });
+    }
+  );
+
   return {
-    promise: sendAttempt(true),
+    promise,
     abort: () => {
       cancelled = true;
       abortController.abort();

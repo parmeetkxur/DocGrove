@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   CompressSuccessResult,
   compressPdfWithProgress,
@@ -63,6 +64,7 @@ export function useCompressPdf() {
         setIsServerWaking(true);
       }, 4000);
 
+      const startedAt = Date.now();
       const { promise, abort } = compressPdfWithProgress(file, level, {
         onUploadProgress: (pct) => {
           setUploadProgress(pct);
@@ -79,6 +81,15 @@ export function useCompressPdf() {
         clearTimers();
         setIsServerWaking(false);
         setResult(res);
+        posthog.capture("file_processing_completed", {
+          tool: "compress",
+          duration_ms: Date.now() - startedAt,
+          input_size_bytes: res.originalSize,
+          output_size_bytes: res.compressedSize,
+          compression_level: level,
+          engine: res.engine,
+          already_optimized: res.alreadyOptimized ?? false,
+        });
         setStatus("success");
       } catch (err) {
         clearTimers();
@@ -87,6 +98,11 @@ export function useCompressPdf() {
         if (msg === "Compression cancelled.") {
           setStatus("idle");
         } else {
+          posthog.capture("file_processing_failed", {
+            tool: "compress",
+            duration_ms: Date.now() - startedAt,
+            compression_level: level,
+          });
           setErrorMessage(msg);
           setStatus("error");
         }
