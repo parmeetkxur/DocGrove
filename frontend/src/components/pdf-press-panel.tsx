@@ -41,6 +41,7 @@ import { buildJpgZipFilename } from "@/lib/pdf-to-jpg-api";
 import { buildImgPdfFilename } from "@/lib/img-to-pdf-api";
 import { buildCleanedPdfFilename } from "@/lib/strip-metadata-api";
 import { ActiveTool, useActiveTool } from "@/components/tool-context";
+import { trackEvent } from "@/lib/posthog";
 import {
   CompressionLevel,
   MAX_FILE_SIZE_BYTES,
@@ -95,7 +96,12 @@ const LEVELS: ReadonlyArray<{
 
 const PROGRESS_BLOCKS = 12;
 
-function triggerBlobDownload(blob: Blob, filename: string) {
+function triggerBlobDownload(
+  blob: Blob,
+  filename: string,
+  toolName: ActiveTool,
+  fileVariant: "processed" | "original" = "processed"
+) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -105,6 +111,11 @@ function triggerBlobDownload(blob: Blob, filename: string) {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+  trackEvent("file_downloaded", {
+    tool_name: toolName,
+    file_variant: fileVariant,
+    output_size_bytes: blob.size,
+  });
 }
 
 type CrateMode = "idle" | "open" | "intake" | "juggle" | "eject";
@@ -739,7 +750,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         stripResult.blob,
-                        buildCleanedPdfFilename(stripResult.originalName)
+                        buildCleanedPdfFilename(stripResult.originalName),
+                        "strip-metadata"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -823,7 +835,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         imgPdfResult.blob,
-                        buildImgPdfFilename(imgPdfResult.firstFileName)
+                        buildImgPdfFilename(imgPdfResult.firstFileName),
+                        "img-to-pdf"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -906,7 +919,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         jpgResult.blob,
-                        buildJpgZipFilename(jpgResult.originalName)
+                        buildJpgZipFilename(jpgResult.originalName),
+                        "pdf-to-jpg"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -992,7 +1006,8 @@ function PdfPressPanelInner({
                         buildSplitFilename(
                           splitResult.originalName,
                           splitResult.mode
-                        )
+                        ),
+                        "split"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1077,7 +1092,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         mergeResult.blob,
-                        buildMergedPdfFilename(mergeResult.firstFileName)
+                        buildMergedPdfFilename(mergeResult.firstFileName),
+                        "merge"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1160,7 +1176,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         convertedPdfResult.blob,
-                        buildConvertedPdfFilename(convertedPdfResult.originalName)
+                        buildConvertedPdfFilename(convertedPdfResult.originalName),
+                        "word-to-pdf"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1243,7 +1260,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         wordResult.blob,
-                        buildWordFilename(wordResult.originalName)
+                        buildWordFilename(wordResult.originalName),
+                        "pdf-to-word"
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1382,7 +1400,9 @@ function PdfPressPanelInner({
                           onClick={() =>
                             triggerBlobDownload(
                               result.blob,
-                              buildCompressedFilename(result.originalName)
+                              buildCompressedFilename(result.originalName),
+                              "compress",
+                              "processed"
                             )
                           }
                           className="w-full font-pixel text-base sm:w-auto"
@@ -1398,7 +1418,9 @@ function PdfPressPanelInner({
                           onClick={() =>
                             triggerBlobDownload(
                               selectedFile ?? result.blob,
-                              result.originalName
+                              result.originalName,
+                              "compress",
+                              "original"
                             )
                           }
                           className="w-full font-pixel text-base sm:w-auto"

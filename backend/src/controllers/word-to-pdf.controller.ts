@@ -4,6 +4,10 @@ import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
 import { convertWordToPdf } from '../services/word-to-pdf.service';
 import { AppError } from '../utils/app-error';
+import {
+  captureBackendEvent,
+  getDistinctIdFromRequest,
+} from '../utils/analytics';
 import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 import { hasZipMagicBytes } from '../utils/file-validation';
 
@@ -15,6 +19,8 @@ export async function wordToPdfController(
   const inputPath = req.file?.path;
   const outputPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}-out.pdf`);
 
+  const startedAt = Date.now();
+  const distinctId = getDistinctIdFromRequest(req);
   const abortController = new AbortController();
   const cleanup = async () => {
     await Promise.all([safeUnlink(inputPath), safeUnlink(outputPath)]);
@@ -56,6 +62,15 @@ export async function wordToPdfController(
       await cleanup();
       return;
     }
+
+    captureBackendEvent(distinctId, 'conversion_completed', {
+      tool_name: 'word-to-pdf',
+      original_size_bytes: req.file.size,
+      output_size_bytes: convertedSize,
+      page_count: pages,
+      duration_ms: Date.now() - startedAt,
+      status: 'success',
+    });
 
     res.status(200);
     res.setHeader('Content-Type', 'application/pdf');

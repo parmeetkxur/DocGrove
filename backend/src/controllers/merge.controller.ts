@@ -4,6 +4,10 @@ import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
 import { mergePdfs } from '../services/merge.service';
 import { AppError } from '../utils/app-error';
+import {
+  captureBackendEvent,
+  getDistinctIdFromRequest,
+} from '../utils/analytics';
 import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
@@ -16,6 +20,8 @@ export async function mergeController(
   const inputPaths = uploadedFiles.map((f) => f.path);
   const outputPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}-merged.pdf`);
 
+  const startedAt = Date.now();
+  const distinctId = getDistinctIdFromRequest(req);
   const abortController = new AbortController();
   const cleanup = async () => {
     await Promise.all([
@@ -71,6 +77,16 @@ export async function mergeController(
       await cleanup();
       return;
     }
+
+    captureBackendEvent(distinctId, 'conversion_completed', {
+      tool_name: 'merge',
+      file_count: uploadedFiles.length,
+      original_size_bytes: totalOriginalSize,
+      output_size_bytes: mergedSize,
+      page_count: pages,
+      duration_ms: Date.now() - startedAt,
+      status: 'success',
+    });
 
     res.status(200);
     res.setHeader('Content-Type', 'application/pdf');

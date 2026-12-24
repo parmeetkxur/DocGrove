@@ -6,6 +6,7 @@ import {
   convertWordToPdfWithProgress,
 } from "@/lib/word-to-pdf-api";
 import { PressStatus } from "@/hooks/use-compress-pdf";
+import { trackEvent } from "@/lib/posthog";
 
 export function useWordToPdf() {
   const [status, setStatus] = useState<PressStatus>("idle");
@@ -43,6 +44,11 @@ export function useWordToPdf() {
       wakeTimerRef.current = setTimeout(() => {
         setIsServerWaking(true);
       }, 4000);
+
+      trackEvent("conversion_started", {
+        tool_name: "word-to-pdf",
+        original_size_bytes: file.size,
+      });
 
       const { promise, abort } = convertWordToPdfWithProgress(file, {
         onUploadProgress: (pct) => setUploadProgress(pct),

@@ -7,6 +7,10 @@ import {
   compressPdf,
 } from '../services/compression.service';
 import { AppError } from '../utils/app-error';
+import {
+  captureBackendEvent,
+  getDistinctIdFromRequest,
+} from '../utils/analytics';
 import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
@@ -26,6 +30,10 @@ export async function compressController(
 ): Promise<void> {
   const inputPath = req.file?.path;
   const outputPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}-out.pdf`);
+
+  const startedAt = Date.now();
+  const distinctId = getDistinctIdFromRequest(req);
+  let selectedLevel = 'unknown';
 
   const abortController = new AbortController();
   const cleanup = async () => {
@@ -54,6 +62,7 @@ export async function compressController(
       );
     }
     const level = rawLevel as CompressionLevel;
+    selectedLevel = level;
 
     if (req.file.size === 0) {
       throw new AppError(400, 'EMPTY_FILE', 'The uploaded PDF file is empty.');
@@ -80,6 +89,28 @@ export async function compressController(
       return;
     }
 
+    const originalSize = req.file.size;
+    const savedPct =
+      originalSize > 0
+        ? Math.max(
+            0,
+            Math.round(((originalSize - compressedSize) / originalSize) * 1000) /
+              10
+          )
+        : 0;
+
+    captureBackendEvent(distinctId, 'compression_completed', {
+      tool_name: 'compress',
+      compression_level: level,
+      compression_engine: engine,
+      original_size_bytes: originalSize,
+      compressed_size_bytes: compressedSize,
+      compression_percentage_saved: savedPct,
+      already_optimized: alreadyOptimized,
+      duration_ms: Date.now() - startedAt,
+      status: 'success',
+    });
+
     res.status(200);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="compressed.pdf"');
@@ -104,6 +135,17 @@ export async function compressController(
     stream.pipe(res);
   } catch (err) {
     await cleanup();
+    const errorCode = err instanceof AppError ? err.code : 'INTERNAL_ERROR';
+    if (errorCode !== 'CLIENT_ABORTED') {
+      captureBackendEvent(distinctId, 'compression_failed', {
+        tool_name: 'compress',
+        compression_level: selectedLevel,
+        error_code: errorCode,
+        original_size_bytes: req.file?.size ?? 0,
+        duration_ms: Date.now() - startedAt,
+        status: 'failed',
+      });
+    }
     if (!res.headersSent) {
       next(err);
     }

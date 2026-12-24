@@ -1,3 +1,5 @@
+import { getPostHogDistinctId } from "@/lib/posthog";
+
 export interface ApiErrorPayload {
   error?: {
     code?: string;
@@ -82,6 +84,11 @@ export function uploadWithWakeRetry<T>(
       activeXhr = xhr;
       xhr.open("POST", options.endpoint, true);
       xhr.responseType = "blob";
+
+      const distinctId = getPostHogDistinctId();
+      if (distinctId) {
+        xhr.setRequestHeader("X-PostHog-Distinct-Id", distinctId);
+      }
 
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable && event.total > 0) {

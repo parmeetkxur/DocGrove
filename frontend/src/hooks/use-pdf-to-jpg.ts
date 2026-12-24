@@ -6,6 +6,7 @@ import {
   convertPdfToJpgWithProgress,
 } from "@/lib/pdf-to-jpg-api";
 import { PressStatus } from "@/hooks/use-compress-pdf";
+import { trackEvent } from "@/lib/posthog";
 
 export function usePdfToJpg() {
   const [status, setStatus] = useState<PressStatus>("idle");
@@ -43,6 +44,11 @@ export function usePdfToJpg() {
       wakeTimerRef.current = setTimeout(() => {
         setIsServerWaking(true);
       }, 4000);
+
+      trackEvent("conversion_started", {
+        tool_name: "pdf-to-jpg",
+        original_size_bytes: file.size,
+      });
 
       const { promise, abort } = convertPdfToJpgWithProgress(file, {
         onUploadProgress: (pct) => setUploadProgress(pct),

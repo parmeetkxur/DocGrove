@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { trackEvent } from "@/lib/posthog";
 
 export type ActiveTool =
   | "compress"
@@ -24,7 +32,27 @@ export function ActiveToolProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [activeTool, setActiveTool] = useState<ActiveTool>("compress");
+  const [activeTool, setActiveToolState] = useState<ActiveTool>("compress");
+  const initialTrackedRef = useRef(false);
+
+  useEffect(() => {
+    if (initialTrackedRef.current) return;
+    initialTrackedRef.current = true;
+    trackEvent("tool_opened", { tool_name: "compress", source: "initial" });
+  }, []);
+
+  const setActiveTool = useCallback(
+    (nextTool: ActiveTool) => {
+      setActiveToolState((prev) => {
+        if (prev !== nextTool) {
+          trackEvent("tool_opened", { tool_name: nextTool, source: "navigation" });
+        }
+        return nextTool;
+      });
+    },
+    []
+  );
+
   return (
     <ToolContext.Provider value={{ activeTool, setActiveTool }}>
       {children}

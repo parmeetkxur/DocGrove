@@ -4,6 +4,10 @@ import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
 import { SplitMode, splitPdf } from '../services/split.service';
 import { AppError } from '../utils/app-error';
+import {
+  captureBackendEvent,
+  getDistinctIdFromRequest,
+} from '../utils/analytics';
 import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 import { hasPdfMagicBytes } from '../utils/file-validation';
 
@@ -19,6 +23,8 @@ export async function splitController(
   const ext = mode === 'range' ? 'pdf' : 'zip';
   const outputPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}-split.${ext}`);
 
+  const startedAt = Date.now();
+  const distinctId = getDistinctIdFromRequest(req);
   const abortController = new AbortController();
   const cleanup = async () => {
     await Promise.all([safeUnlink(inputPath), safeUnlink(outputPath)]);
@@ -70,6 +76,17 @@ export async function splitController(
       await cleanup();
       return;
     }
+
+    captureBackendEvent(distinctId, 'conversion_completed', {
+      tool_name: 'split',
+      split_mode: mode,
+      output_format: outputFormat,
+      original_size_bytes: req.file.size,
+      output_size_bytes: splitSize,
+      page_count: pages,
+      duration_ms: Date.now() - startedAt,
+      status: 'success',
+    });
 
     res.status(200);
     if (outputFormat === 'zip') {

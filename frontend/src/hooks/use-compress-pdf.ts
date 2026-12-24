@@ -7,6 +7,7 @@ import {
   getApiBaseUrl,
 } from "@/lib/compress-api";
 import { CompressionLevel } from "@/lib/format";
+import { trackEvent } from "@/lib/posthog";
 
 export type PressStatus =
   | "idle"
@@ -62,6 +63,12 @@ export function useCompressPdf() {
       wakeTimerRef.current = setTimeout(() => {
         setIsServerWaking(true);
       }, 4000);
+
+      trackEvent("compression_started", {
+        tool_name: "compress",
+        compression_level: level,
+        original_size_bytes: file.size,
+      });
 
       const { promise, abort } = compressPdfWithProgress(file, level, {
         onUploadProgress: (pct) => {

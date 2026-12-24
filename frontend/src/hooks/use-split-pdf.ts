@@ -7,6 +7,7 @@ import {
   splitPdfWithProgress,
 } from "@/lib/split-api";
 import { PressStatus } from "@/hooks/use-compress-pdf";
+import { trackEvent } from "@/lib/posthog";
 
 export function useSplitPdf() {
   const [status, setStatus] = useState<PressStatus>("idle");
@@ -44,6 +45,12 @@ export function useSplitPdf() {
       wakeTimerRef.current = setTimeout(() => {
         setIsServerWaking(true);
       }, 4000);
+
+      trackEvent("conversion_started", {
+        tool_name: "split",
+        split_mode: mode,
+        original_size_bytes: file.size,
+      });
 
       const { promise, abort } = splitPdfWithProgress(file, mode, ranges, {
         onUploadProgress: (pct) => setUploadProgress(pct),

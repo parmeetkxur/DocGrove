@@ -4,6 +4,10 @@ import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
 import { convertImagesToPdf } from '../services/img-to-pdf.service';
 import { AppError } from '../utils/app-error';
+import {
+  captureBackendEvent,
+  getDistinctIdFromRequest,
+} from '../utils/analytics';
 import { safeUnlink, UPLOADS_DIR } from '../utils/file-cleanup';
 
 export async function imgToPdfController(
@@ -18,6 +22,8 @@ export async function imgToPdfController(
     `${crypto.randomUUID()}-images.pdf`
   );
 
+  const startedAt = Date.now();
+  const distinctId = getDistinctIdFromRequest(req);
   const abortController = new AbortController();
   const cleanup = async () => {
     await Promise.all([
@@ -65,6 +71,16 @@ export async function imgToPdfController(
       await cleanup();
       return;
     }
+
+    captureBackendEvent(distinctId, 'conversion_completed', {
+      tool_name: 'img-to-pdf',
+      file_count: uploadedFiles.length,
+      original_size_bytes: totalOriginalSize,
+      output_size_bytes: convertedSize,
+      page_count: pages,
+      duration_ms: Date.now() - startedAt,
+      status: 'success',
+    });
 
     res.status(200);
     res.setHeader('Content-Type', 'application/pdf');

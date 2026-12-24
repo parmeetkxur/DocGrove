@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Pixelify_Sans, Space_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-context";
+import { DocGrovePostHogProvider } from "@/components/posthog-provider";
 import "./globals.css";
 
 const pixelifySans = Pixelify_Sans({
@@ -49,7 +50,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-sage text-ink font-sans">
-        <ThemeProvider>{children}</ThemeProvider>
+        <DocGrovePostHogProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </DocGrovePostHogProvider>
       </body>
     </html>
   );

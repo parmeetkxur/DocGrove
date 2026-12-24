@@ -6,6 +6,7 @@ import {
   stripMetadataWithProgress,
 } from "@/lib/strip-metadata-api";
 import { PressStatus } from "@/hooks/use-compress-pdf";
+import { trackEvent } from "@/lib/posthog";
 
 export function useStripMetadata() {
   const [status, setStatus] = useState<PressStatus>("idle");
@@ -43,6 +44,11 @@ export function useStripMetadata() {
       wakeTimerRef.current = setTimeout(() => {
         setIsServerWaking(true);
       }, 4000);
+
+      trackEvent("conversion_started", {
+        tool_name: "strip-metadata",
+        original_size_bytes: file.size,
+      });
 
       const { promise, abort } = stripMetadataWithProgress(file, {
         onUploadProgress: (pct) => setUploadProgress(pct),

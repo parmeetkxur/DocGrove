@@ -46,4 +46,6 @@ export const env = {
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 25,
   compressionTimeoutMs: Number(process.env.COMPRESSION_TIMEOUT_MS) || 180_000,
   maxConcurrentJobs: Number(process.env.MAX_CONCURRENT_JOBS) || 2,
+  posthogApiKey: (process.env.POSTHOG_API_KEY || '').trim(),
+  posthogHost: (process.env.POSTHOG_HOST || 'https://us.i.posthog.com').trim(),
 };
