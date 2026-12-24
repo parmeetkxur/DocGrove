@@ -16,6 +16,7 @@ import {
   ArrowDown,
   Plus,
 } from "lucide-react";
+import posthog from "posthog-js";
 import {
   PixelDocStack,
   PixelPaperStack,
@@ -95,7 +96,17 @@ const LEVELS: ReadonlyArray<{
 
 const PROGRESS_BLOCKS = 12;
 
-function triggerBlobDownload(blob: Blob, filename: string) {
+function triggerBlobDownload(
+  blob: Blob,
+  filename: string,
+  tool: ActiveTool,
+  isOriginalFile = false
+) {
+  posthog.capture("output_downloaded", {
+    tool,
+    size_bytes: blob.size,
+    is_original_file: isOriginalFile,
+  });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -384,6 +395,11 @@ function PdfPressPanelInner({
           const err = isImgToPdf
             ? validateImageFile(first.file)
             : validatePdfFile(first.file);
+          posthog.capture("file_rejected", {
+            tool: activeTool,
+            reason: first.errors[0]?.code ?? "validation_failed",
+            rejected_count: rejections.length,
+          });
           setValidationError(
             err ||
               first.errors[0]?.message ||
@@ -398,17 +414,32 @@ function PdfPressPanelInner({
         for (const f of acceptedFiles) {
           const err = isImgToPdf ? validateImageFile(f) : validatePdfFile(f);
           if (err) {
+            posthog.capture("file_rejected", {
+              tool: activeTool,
+              reason: "validation_failed",
+              rejected_count: 1,
+            });
             setValidationError(err);
             return;
           }
           valid.push(f);
         }
+        posthog.capture("files_selected", {
+          tool: activeTool,
+          file_count: valid.length,
+          total_size_bytes: valid.reduce((sum, f) => sum + f.size, 0),
+        });
         setMergeFiles((prev) => [...prev, ...valid].slice(0, 20));
         return;
       }
 
       if (rejections.length > 0) {
         const first = rejections[0];
+        posthog.capture("file_rejected", {
+          tool: activeTool,
+          reason: first.errors[0]?.code ?? "validation_failed",
+          rejected_count: rejections.length,
+        });
         if (
           rejections.length > 1 ||
           first.errors.some((e) => e.code === "too-many-files")
@@ -436,14 +467,25 @@ function PdfPressPanelInner({
       const file = acceptedFiles[0];
       const err = validateSelectedFile(file);
       if (err) {
+        posthog.capture("file_rejected", {
+          tool: activeTool,
+          reason: "validation_failed",
+          rejected_count: 1,
+        });
         setValidationError(err);
         setSelectedFile(null);
         return;
       }
 
+      posthog.capture("files_selected", {
+        tool: activeTool,
+        file_count: 1,
+        total_size_bytes: file.size,
+      });
       setSelectedFile(file);
     },
     [
+      activeTool,
       compressHook,
       imgToPdfHook,
       isImgToPdf,
@@ -508,6 +550,16 @@ function PdfPressPanelInner({
     setMergeFiles((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const captureProcessingStarted = (files: File[]) => {
+    posthog.capture("file_processing_started", {
+      tool: activeTool,
+      file_count: files.length,
+      total_size_bytes: files.reduce((sum, f) => sum + f.size, 0),
+      ...(activeTool === "compress" && { compression_level: level }),
+      ...(isSplit && { split_mode: splitMode }),
+    });
+  };
+
   const handlePrimaryAction = () => {
     if (isBusy) return;
     setValidationError(null);
@@ -517,6 +569,7 @@ function PdfPressPanelInner({
         return;
       }
       setIntakeDone(false);
+      captureProcessingStarted(mergeFiles);
       void mergeHook.startMerge(mergeFiles);
       return;
     }
@@ -526,6 +579,7 @@ function PdfPressPanelInner({
         return;
       }
       setIntakeDone(false);
+      captureProcessingStarted(mergeFiles);
       void imgToPdfHook.startConversion(mergeFiles);
       return;
     }
@@ -535,6 +589,7 @@ function PdfPressPanelInner({
       return;
     }
     setIntakeDone(false);
+    captureProcessingStarted([selectedFile]);
     if (isPdfToWord) {
       void pdfToWordHook.startConversion(selectedFile);
     } else if (isWordToPdf) {
@@ -551,6 +606,11 @@ function PdfPressPanelInner({
   };
 
   const handleCancel = () => {
+    posthog.capture("file_processing_cancelled", {
+      tool: activeTool,
+      stage: status,
+      upload_progress: uploadProgress,
+    });
     activeHook.cancel();
   };
 
@@ -739,7 +799,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         stripResult.blob,
-                        buildCleanedPdfFilename(stripResult.originalName)
+                        buildCleanedPdfFilename(stripResult.originalName),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -823,7 +884,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         imgPdfResult.blob,
-                        buildImgPdfFilename(imgPdfResult.firstFileName)
+                        buildImgPdfFilename(imgPdfResult.firstFileName),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -906,7 +968,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         jpgResult.blob,
-                        buildJpgZipFilename(jpgResult.originalName)
+                        buildJpgZipFilename(jpgResult.originalName),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -992,7 +1055,8 @@ function PdfPressPanelInner({
                         buildSplitFilename(
                           splitResult.originalName,
                           splitResult.mode
-                        )
+                        ),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1077,7 +1141,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         mergeResult.blob,
-                        buildMergedPdfFilename(mergeResult.firstFileName)
+                        buildMergedPdfFilename(mergeResult.firstFileName),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1160,7 +1225,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         convertedPdfResult.blob,
-                        buildConvertedPdfFilename(convertedPdfResult.originalName)
+                        buildConvertedPdfFilename(convertedPdfResult.originalName),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1243,7 +1309,8 @@ function PdfPressPanelInner({
                     onClick={() =>
                       triggerBlobDownload(
                         wordResult.blob,
-                        buildWordFilename(wordResult.originalName)
+                        buildWordFilename(wordResult.originalName),
+                        activeTool
                       )
                     }
                     className="w-full font-pixel text-base sm:w-auto"
@@ -1382,7 +1449,8 @@ function PdfPressPanelInner({
                           onClick={() =>
                             triggerBlobDownload(
                               result.blob,
-                              buildCompressedFilename(result.originalName)
+                              buildCompressedFilename(result.originalName),
+                              activeTool
                             )
                           }
                           className="w-full font-pixel text-base sm:w-auto"
@@ -1398,7 +1466,9 @@ function PdfPressPanelInner({
                           onClick={() =>
                             triggerBlobDownload(
                               selectedFile ?? result.blob,
-                              result.originalName
+                              result.originalName,
+                              activeTool,
+                              true
                             )
                           }
                           className="w-full font-pixel text-base sm:w-auto"

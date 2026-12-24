@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   MergePdfSuccessResult,
   mergePdfsWithProgress,
@@ -44,6 +45,7 @@ export function useMergePdf() {
         setIsServerWaking(true);
       }, 4000);
 
+      const startedAt = Date.now();
       const { promise, abort } = mergePdfsWithProgress(files, {
         onUploadProgress: (pct) => setUploadProgress(pct),
         onProcessingStart: () => setStatus("processing"),
@@ -56,6 +58,14 @@ export function useMergePdf() {
         clearTimers();
         setIsServerWaking(false);
         setResult(res);
+        posthog.capture("file_processing_completed", {
+          tool: "merge",
+          duration_ms: Date.now() - startedAt,
+          input_size_bytes: res.originalSize,
+          output_size_bytes: res.mergedSize,
+          page_count: res.pageCount,
+          file_count: res.fileCount,
+        });
         setStatus("success");
       } catch (err) {
         clearTimers();
@@ -64,6 +74,10 @@ export function useMergePdf() {
         if (msg === "Merge cancelled.") {
           setStatus("idle");
         } else {
+          posthog.capture("file_processing_failed", {
+            tool: "merge",
+            duration_ms: Date.now() - startedAt,
+          });
           setErrorMessage(msg);
           setStatus("error");
         }

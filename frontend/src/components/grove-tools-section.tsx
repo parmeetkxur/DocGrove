@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Sprout, Check } from "lucide-react";
+import posthog from "posthog-js";
 import { PixelSapling, VoxelPine } from "@/components/pixel-art";
 import { ActiveTool, useActiveTool } from "@/components/tool-context";
 
@@ -98,7 +99,13 @@ export function GroveToolsSection() {
           <a
             key={tool.id}
             href="#top"
-            onClick={() => setActiveTool(tool.id)}
+            onClick={() => {
+              posthog.capture("tool_selected", {
+                tool: tool.id,
+                source: "tool_grid",
+              });
+              setActiveTool(tool.id);
+            }}
             className="pixel-box paper-grain flex flex-col items-center p-4 text-center transition-transform duration-100 hover:-translate-y-1 focus-visible:outline-[3px] focus-visible:outline-ink sm:p-5"
           >
             <div className="my-1 flex h-11 w-11 items-center justify-center">

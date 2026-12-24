@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   WordToPdfSuccessResult,
   convertWordToPdfWithProgress,
@@ -44,6 +45,7 @@ export function useWordToPdf() {
         setIsServerWaking(true);
       }, 4000);
 
+      const startedAt = Date.now();
       const { promise, abort } = convertWordToPdfWithProgress(file, {
         onUploadProgress: (pct) => setUploadProgress(pct),
         onProcessingStart: () => setStatus("processing"),
@@ -56,6 +58,13 @@ export function useWordToPdf() {
         clearTimers();
         setIsServerWaking(false);
         setResult(res);
+        posthog.capture("file_processing_completed", {
+          tool: "word-to-pdf",
+          duration_ms: Date.now() - startedAt,
+          input_size_bytes: res.originalSize,
+          output_size_bytes: res.convertedSize,
+          page_count: res.pageCount,
+        });
         setStatus("success");
       } catch (err) {
         clearTimers();
@@ -64,6 +73,10 @@ export function useWordToPdf() {
         if (msg === "Conversion cancelled.") {
           setStatus("idle");
         } else {
+          posthog.capture("file_processing_failed", {
+            tool: "word-to-pdf",
+            duration_ms: Date.now() - startedAt,
+          });
           setErrorMessage(msg);
           setStatus("error");
         }

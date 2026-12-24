@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import posthog from "posthog-js";
 import { MessageSquare, Send, X, Check } from "lucide-react";
 import { DocGroveLogo, PixelWaterStrip } from "@/components/pixel-art";
 
@@ -83,6 +84,7 @@ export function Footer() {
 
     if (feedbackEndpoint) {
       setSending(true);
+      let responseStatus: number | undefined;
       try {
         const res = await fetch(feedbackEndpoint, {
           method: "POST",
@@ -103,6 +105,7 @@ export function Footer() {
             source: "DocGrove Footer",
           }),
         });
+        responseStatus = res.status;
         if (!res.ok) {
           const errBody = (await res.json().catch(() => null)) as {
             error?: string;
@@ -114,10 +117,14 @@ export function Footer() {
             "Could not send feedback right now.";
           throw new Error(detail);
         }
+        posthog.capture("feedback_submitted", { method: "endpoint" });
         setSent(true);
         setMessage("");
         setSenderEmail("");
       } catch (err) {
+        posthog.capture("feedback_submission_failed", {
+          http_status: responseStatus,
+        });
         setError(
           err instanceof Error ? err.message : "Failed to send feedback."
         );
@@ -134,6 +141,7 @@ export function Footer() {
           ? `From: ${senderEmail.trim()}\n\n${trimmed}`
           : trimmed
       );
+      posthog.capture("feedback_submitted", { method: "mailto" });
       window.location.href = `mailto:${feedbackEmail}?subject=${subject}&body=${body}`;
       setSent(true);
       setMessage("");
@@ -198,6 +206,7 @@ export function Footer() {
             <button
               type="button"
               onClick={() => {
+                posthog.capture("feedback_form_opened");
                 setSent(false);
                 setError(null);
                 setIsOpen(true);

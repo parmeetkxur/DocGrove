@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   SplitMode,
   SplitPdfSuccessResult,
@@ -45,6 +46,7 @@ export function useSplitPdf() {
         setIsServerWaking(true);
       }, 4000);
 
+      const startedAt = Date.now();
       const { promise, abort } = splitPdfWithProgress(file, mode, ranges, {
         onUploadProgress: (pct) => setUploadProgress(pct),
         onProcessingStart: () => setStatus("processing"),
@@ -57,6 +59,14 @@ export function useSplitPdf() {
         clearTimers();
         setIsServerWaking(false);
         setResult(res);
+        posthog.capture("file_processing_completed", {
+          tool: "split",
+          duration_ms: Date.now() - startedAt,
+          input_size_bytes: res.originalSize,
+          output_size_bytes: res.splitSize,
+          page_count: res.pageCount,
+          split_mode: res.mode,
+        });
         setStatus("success");
       } catch (err) {
         clearTimers();
@@ -65,6 +75,11 @@ export function useSplitPdf() {
         if (msg === "Split cancelled.") {
           setStatus("idle");
         } else {
+          posthog.capture("file_processing_failed", {
+            tool: "split",
+            duration_ms: Date.now() - startedAt,
+            split_mode: mode,
+          });
           setErrorMessage(msg);
           setStatus("error");
         }

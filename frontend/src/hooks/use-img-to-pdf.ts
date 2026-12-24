@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   ImgToPdfSuccessResult,
   convertImagesToPdfWithProgress,
@@ -44,6 +45,7 @@ export function useImgToPdf() {
         setIsServerWaking(true);
       }, 4000);
 
+      const startedAt = Date.now();
       const { promise, abort } = convertImagesToPdfWithProgress(files, {
         onUploadProgress: (pct) => setUploadProgress(pct),
         onProcessingStart: () => setStatus("processing"),
@@ -56,6 +58,14 @@ export function useImgToPdf() {
         clearTimers();
         setIsServerWaking(false);
         setResult(res);
+        posthog.capture("file_processing_completed", {
+          tool: "img-to-pdf",
+          duration_ms: Date.now() - startedAt,
+          input_size_bytes: res.originalSize,
+          output_size_bytes: res.convertedSize,
+          page_count: res.pageCount,
+          file_count: res.imageCount,
+        });
         setStatus("success");
       } catch (err) {
         clearTimers();
@@ -64,6 +74,10 @@ export function useImgToPdf() {
         if (msg === "Conversion cancelled.") {
           setStatus("idle");
         } else {
+          posthog.capture("file_processing_failed", {
+            tool: "img-to-pdf",
+            duration_ms: Date.now() - startedAt,
+          });
           setErrorMessage(msg);
           setStatus("error");
         }
